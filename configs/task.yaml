@@ -1,0 +1,24 @@
+{
+  "status": "draft_pending_field_inventory",
+  "task_id": "milk_color_pick_place",
+  "instruction_template": "把{颜色}牛奶放进收纳区",
+  "objects": "data/design/objects.csv",
+  "instructions": "data/design/instructions.csv",
+  "targets": "data/design/targets.json",
+  "layouts": "data/design/layouts.jsonl",
+  "success": {
+    "correct_target_required": true,
+    "inside_target_required": true,
+    "upright_required": true,
+    "released_required": true,
+    "stable_support_required": true,
+    "settle_duration_s": null
+  },
+  "timeout_s": null,
+  "layout_tolerance_xy_mm": null,
+  "layout_tolerance_yaw_deg": null,
+  "unknown_ids": [
+    "U1",
+    "U6"
+  ]
+}

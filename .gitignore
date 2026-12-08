@@ -1,0 +1,41 @@
+# Local environment and credentials
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.local.yaml
+*.local.yml
+*.local.json
+
+# Datasets, runs and model assets
+/data/
+/datasets/
+/outputs/
+/checkpoints/
+/weights/
+/artifacts/
+/cache/
+/logs/
+/wandb/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.h5
+*.hdf5
+*.parquet
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local dependency checkouts
+/third_party/
