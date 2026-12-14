@@ -212,3 +212,335 @@ P5-01 安装并检查了固定 commit 的 LeRobot CPU 环境，训练目录与�
 - 20:34 只读结果见 `outputs/P2-01/preflight_20261212_203420/`。5 秒内示教端无新目标，执行端状态为 `0200000200000000`。不使用先前缓存的目标初始化。
 - 同学的 `piper_native_master_slave.py --help` 可运行。Mac 项目虚拟环境在沙盒外单独打开脚本使用的两个 SocketCAN 接口 `can_master`、`can_slave` 均返回 `OSError [Errno 43] Protocol not supported`。未运行使能或转发逻辑。现有 Mac 试录入口仅接收，尚未接入实机跟随。
 - 现场人员口头确认实测过物理急停及 Mac 程序停止，未留文件。尚未核对当时程序与本仓库停止实现是否一致。保留口述结果，不能据此填写当前版本的停止反馈判据。下一步对接 Mac 的 gs_usb 接收与跟随会话，核对实际停止路径、轴映射与启动边界。未启动跟随，未产生示教样本。
+
+### 2026-12-13 P2-01/02 Linux 采集环境与离线验收
+
+**现场状态**　本次为 Ubuntu 26.04 x86_64。执行 `git ls-remote --heads origin`，远端仅 master，与本地同为 `c8c7e9d`。当前检出缺少 Mac 的 `scripts/local_trial.py`、`src/piper_follow.py`、现场 local 配置和 12 日诊断样本。`python3 -B scripts/check_follow.py --help` 报缺少 `src.piper_follow`。12 日 29 项为历史结果。本机 `cat /sys/bus/usb/devices/*/product`、`cat /sys/class/video4linux/*/name`、`ls /sys/class/net` 未发现 D455 或两臂 CAN 接口。本次无硬件连接、使能、发送、实机停止或上传。P2-02 保持 `needs_review`。真实示教 0 条，合格 0 条，无新重采判定。
+
+**本地安装**　在主项目上一级执行以下命令，两个仓库均独立，保留各自上游，`git status --porcelain` 均为空。未改动两仓库源码和配置。
+
+```bash
+git clone https://github.com/agilexrobotics/piper_sdk_demo.git piper_sdk_demo
+git clone https://github.com/ZhangCXLVII/Teleop_Data_Collection.git Teleop_Data_Collection
+~/miniconda3/envs/lerobot/bin/python -m venv --system-site-packages .venv-piperx
+```
+
+- SDK demo `d457fdfd4b919bc2460455128795eee0ba59dc63`，采集仓库 `5701177907381ca65f7ce7e48dcab7856a723334`。Python 3.12.14 环境复用已有 Conda 包，新增包放在 `../.venv-piperx`。本机原 LeRobot 0.6.2 的 create 不收 vcodec，采集端从本机 Git 标签 v0.5.0 归档安装，配套 CPU Torch 2.10.0、Rerun 0.26.2、pyAgxArm S3、piper_sdk 0.6.2、python-can 4.6.1、pin 4.1.0 和 pyrealsense2 2.59.2.11152。服务器训练版本 S1 保持原计划。清空 ROS 的 PYTHONPATH 后 pip check 通过。
+- 本次目录 `outputs/P2-02/linux_20261213/`（下称 O）包含完整安装与检查命令 `install_commands.txt`、`packages.txt`、帮助和测试日志。ethtool、iproute2 已有。系统禁止 sudo 提权，`sudo -n apt-get install -y --no-install-recommends can-utils` 未安装。按 apt 元数据校验 Ubuntu can-utils 2023.03-1build1 的 SHA-256，解包至虚拟环境，`bin/candump -h` 通过。官方 `can_activate.sh` 检查系统 dpkg，使用该脚本前仍需管理员安装系统包。未运行任何 CAN 配置脚本。
+
+**离线结果**　在主项目根执行前四行，随后在 O 内回放。SDK V1/V2 共 58 个 Python 文件内存编译通过，两版接口可导入。23 项单测通过。合成回合 `O/fake_session/fake_0001/` 完整封存，双视频各 4 帧，模拟发送 3 次、模拟停止 1 次。核验文件哈希、帧索引、限幅前后七维值、模拟 TX 与反馈引用，结果见 `fake_trace.json`。模拟载荷为占位字节，无法证明真实发包或停稳。
+
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B scripts/record_episode.py --output outputs/P2-02/linux_20261213 --exercise-stop
+cd outputs/P2-02/linux_20261213
+python3 -B check_raw.py
+PYTHONPATH="" RERUN_ANALYTICS_ENABLED=false ../../../../.venv-piperx/bin/python -B raw_replay.py fake_session/fake_0001 fake_raw.rrd
+RERUN_ANALYTICS_ENABLED=false ../../../../.venv-piperx/bin/rerun rrd verify fake_raw.rrd synthetic.rrd
+```
+
+采集仓库内运行 `python example/teleop/piper_native_master_slave.py --help`、`python example/teleop/piper_master_slave_collect.py --help`、`python example/teleop/test_piper_lerobot_v3.py` 均通过。另以 `python "$O/check_v3.py" "$O/v3_final"` 校验合成 CAN 解码、URDF 正运动学、流式编码与逐帧读回。2 个合成回合共 10 个时间步，双路图像、指令、主从七维向量全部读回。执行 `python scripts/visual_lerobot_v3_rerun.py "$O/v3_final" --list` 和同入口 `--episode 0 --save "$O/synthetic.rrd"`，两份 RRD 均通过文件校验。所有产物仅供分析，未做真实闭爪、抬起、释放验收。
+
+**实机入口复核**
+
+- 两个 Teleop 入口写死 ArmModel.PIPER，S3 为 PIPER_X 单列驱动，型号和轴符号须现场确认。两入口均在回车前设置模式并使能，采集器还在回车前启动自己的桥。不可并行启动两份转发。原生桥 Ctrl-C 退出转发，采集器先 finalize 再停桥，复位期仍转发。均未调用 SDK demo 的 V2/piper_stop.py 所示 MotionCtrl_1，也未确认停稳。当前不启动运动入口。
+- 采集器将 0x155～157 按 J1～J6 依次从毫度转弧度，0x159 首个有符号整数乘 1e-6 记米。缺失夹爪包或反馈可写成 0。合成映射通过，实物方向、符号、比例和限位待测。主臂解码先于 send，直接转发，无独立限幅后 TX 和逐包结果。action.joint_absolute 是主臂快照，action 是两套位姿来源的末端差，均不能直接作为项目动作标签。
+- task 可写入，但缺逐回合布局、结果、失败原因和复位台账，中止会丢弃半条。待在外部接入实际发送记录和回合封存，保留原仓库。先静态核对适配器与接线、型号和相机角色，再按 P2 验停止和七维映射。候选表 `O/pilot_candidate.csv` 按三色各 5 条排 15 个席位，尚待实测可达性、托盘位置及复原卡。首条暂定从固定相机看左红中黄右蓝，抓红盒。真实首条通过联合回放后再继续，独立复位和中止不计完整示教。
+
+### 2026-12-13 20:38–20:42 P2-01/02 接入四台设备
+
+本次在 Linux 实机检查，目录为 `outputs/P2-01/linux_20261213_connected/`。首次两接口为 DOWN，提前绑定的监听器在接口切换时返回 ENETDOWN，启用后重新绑定成功。用户在本机终端执行 `sudo ip link set can0 up type can bitrate 1000000 && sudo ip link set can1 up type can bitrate 1000000`。两路 gs_usb 均为 UP、1 Mbit/s，复核时 RX/TX 错误、丢包和 bus-off 计数均为 0。保留 can0、can1 名称，原始仓库未修改。
+
+- 使用 `../.venv-piperx/bin/python -B` 内联调用同学采集器的 `list_realsense_serials()` 和 `D455Camera(sn,640,480,30)`，两台同时运行并各取 45 帧 RGB。按接收时刻计算 29.95、29.99 fps。见 `rgb_stats.json`，无图像留存，未核验实际机位和曝光同步。
+- 以下命令从主项目根执行。4 秒只收期间 can1 的状态和六轴、夹爪每组各 800 帧，can0 未收到新示教目标。随后按 SDK 查询两臂固件（0x4AF）与执行臂六轴限位（0x472），共 8 帧查询。can0 在 USB 3-2.2，Piper_X_MC S-V1.8-9260615，对应 12 日示教端。can1 在 3-2.1.1，Piper_X_MC S-V1.8-9260616，对应执行端。未用枚举顺序推断角色。
+- 执行端状态字为 0000000000000000。3 秒复核每轴 600 帧，六轴读数为 3.044、−2.257、−0.669、41.667、6.620、−2.590 度，夹爪 1.5 mm。J2 始终低于控制器查询下限 0°，未判定成因，未改零点或阈值。见 `query_1797165705708540855.json`、`static_1797165728528117689.json`。
+- 已核对 pyAgxArm v189 的 Piper 与 Piper X 驱动共用桥接脚本调用的连接、模式、使能和拖动恢复方法，结果见 `driver_compare.json`。同学脚本会先使能再等回车，Ctrl-C 结束转发，当前版本物理停稳仍需现场确认。P2-02 保持 needs_review，未切换模式、使能、转发或录制。先核对 J2 实物及启动边界，再确认示教输入、姿态与现场停止条件。
+
+```bash
+D=outputs/P2-01/linux_20261213_connected
+ip -details -statistics link show type can
+../.venv-piperx/bin/python -B ../Teleop_Data_Collection/example/teleop/piper_native_master_slave.py --help
+../.venv-piperx/bin/python -B "$D/receive.py"
+../.venv-piperx/bin/python -B "$D/query_info.py"
+../.venv-piperx/bin/python -B "$D/sample_status.py"
+```
+
+### 2026-12-13 20:46 P2-02 用户启动原生跟随后复核
+
+用户确认 J2 机械标记对齐，刚才只启动了主从跟随。本次只读检查，未发送任何指令。沿用 `D=outputs/P2-01/linux_20261213_connected`，执行 `ps -eo pid,tty,stat,etime,comm,args` 筛选跟随及采集脚本、`ip -details -statistics link show type can`、`cat /proc/net/can/rcvlist_{all,fil,sff}`、`../.venv-piperx/bin/python -B "$D/receive.py"` 和 `../.venv-piperx/bin/python -B "$D/sample_status.py"`。另用 Python SocketCAN 只收 1 秒 can1，按本地 S3 解析驱动状态。
+
+- 先前 can0 接收量从 45 增至 14388，can1 发送量从 7 增至 14296，与发生过转发相符。检查期间未发现跟随或录制进程，两次核对 CAN 接收列表均无相应订阅。4 秒内 can0 无新帧，can1 无新增发送，六轴与夹爪反馈各组 800 帧，无总线错误或丢包。进程退出原因未知。见 `bridge_link.txt`、`listeners.txt`、`rx_1797165983492998966.json`。
+- `static_1797165994606879192.json` 中 3 秒内每轴 600 个反馈值无变化，J2 为 +0.071°，J3 为 +0.784°，超过此前查询的 J3 上限 0°。状态字 0100010001000000。`drive_1797166015242467172.json` 中 0x261–266 各 40 帧的驱动状态及 200 帧夹爪状态均为 0x40，六轴及夹爪仍使能。未将静止反馈记作停止验收。未发现此次录制样本。下一步核对原终端末尾输出及现场停机状态，P2-02 保持 needs_review。
+
+### 2026-12-13 20:48 P2-02 现场补充与退出后复查
+
+用户确认原生主从跟随正常，主动按 Ctrl+C 退出，解除上条退出原因疑点。沿用上述 D 路径，复跑 `../.venv-piperx/bin/python -B "$D/sample_status.py"` 并用 Python SocketCAN 只收 1 秒驱动状态。见 `static_1797166079158422491.json` 和 `drive_1797166080200757210.json`。J3 的 600 个采样均为 +0.784°，此前控制器返回上限 0°。退出后六轴和夹爪仍报使能，未确认该姿态的启动条件。未发送命令或启动录制。
+
+复核同学仓库录制入口。回车前已启动跟随，复位期间持续转发。达到 num_episodes 后自动保存、封存并退出。中途 Ctrl+C 会丢弃未完成回合，先封存再请求停止转发。停止验收和实际发送记录仍待补，首次仅安排单条技术试采。
+
+### 2026-12-13 20:52 P2-04 回车逐条录制入口（离线验证）
+
+新增 [record_manual.py](../scripts/record_manual.py)，复用相邻 Teleop_Data_Collection 的相机、主从桥、运动学和数据字段，两个外部仓库均未修改。默认模拟。实机参数 `--live` 会在等待录制前启用跟随，不能同时运行另一份桥。等候期间保持跟随，不写示教帧。每次在“等待第 N 条”提示后按回车录一条，默认 25 秒、30 fps，保存后无限等待。整批共用同一 task，可选 `--num-episodes` 限制条数。默认实机目录 `data/trials/<名称>_<时间戳>/`。Ctrl+C 请求停止转发，已开始保存的完整回合先提交，未完成回合清空并在 `meta/piper_capture.json` 记中止，最后封存。不能据退出判定机械停稳或失能。
+
+实际命令从主项目根执行，本次未使用实机入口。
+
+```bash
+../.venv-piperx/bin/python -B scripts/record_manual.py --help
+python3 -B -m unittest discover -s tests
+PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 ../.venv-piperx/bin/python -B tests/manual_record_smoke.py outputs/P2-04
+```
+
+既有 23 项单测通过。模拟终端与真实 LeRobot v3 读写见 `outputs/P2-04/manual_ngxugodt/`。录制时提前按回车不会启动下一条。第 2 条保存时退出和等待第 3 条时退出均读回 2 条各 5 帧，第 2 条录制中退出读回完整第 1 条共 5 帧。三组均逐帧验证双路图像、回合索引、指令及七维形状。额外以 Mock 检查单桥启动、停止请求和资源释放。实机尚未运行，当前 J3 启动边界、现场停止和实际发送溯源仍待验，数据沿用上游动作语义并标为 analysis_only。
+
+### 2026-12-13 20:53 P2-04 现场试录文件核验
+
+执行 `find data/trials -type f`，读取 `data/trials/red_milk_L01_20261213-20-51-39/meta/{info,piper_capture}.json`，并用 Python pathlib 递归清点 MP4 和 Parquet。该目录为自动录制配置，1 条 × 25 秒、30 fps，登记了两个相机序列号。20:52:04 结束时 interrupted=true，completed_episodes、total_episodes、total_frames、total_tasks 均为 0。仅两份元数据，未找到可恢复的视频、动作表或已保存指令，无法联合回放或判定抓放结果。目录名提示红盒 L01，实际目标和中断原因未核实。保留原目录，计中断尝试 1 次、完整 0 条、合格 0 条。模拟回合不计入。下一次先重录红盒 L01，看到“第 1 条已保存”并进入等待后再结束整批，检查双视角、动作来源与结果后再扩采。
+
+### 2026-12-13 21:05 P2-04 回车切换录制与三色计划（离线）
+
+[record_manual.py](../scripts/record_manual.py) 默认按回车开始，再按回车停止取帧并保存。只有显式传入 `--episode-seconds` 才使用原定时模式。等待与复位不写帧，保存时的多余回车会清除。实机等待时仍跟随，Ctrl+C 请求结束程序，不保证机械停稳或失能。录制中直接 Ctrl+C 会中止未完成条目，已开始写盘的完整条目会先完成提交。
+
+[record_boxes.sh](../scripts/record_boxes.sh) 读取本地忽略文件 `configs/.env.boxes`，实机启动前检查 CAN 适配器序列号、接口状态和重复进程。两相机序列号采用上次配置，机位仍需确认。未在本次执行实机命令。拟用 `bash scripts/record_boxes.sh all --live`，可将 all 换为 red、yellow、blue，分别录单色。三色计划沿用 L01–L05，每色每布局 4 条，共 60 条。每条按计划设置英文 task，`meta/piper_capture.json` 另存计划布局、目标、帧数和回合索引。实际布局和结果待审核。达到计划上限后不再录制，等 Ctrl+C 封存。中途退出，按原模式追加 `--start-at N` 从未录计划号 N 新建一批，旧数据不覆盖。
+
+实际执行命令（从项目根运行，全部模拟）：
+
+```bash
+bash -n scripts/record_boxes.sh
+python3 -B -m unittest discover -s tests
+PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 ../.venv-piperx/bin/python -B tests/manual_record_smoke.py outputs/P2-04
+PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 ../.venv-piperx/bin/python -B tests/manual_color_smoke.py outputs/P2-04
+bash scripts/record_boxes.sh all --start-at 60
+bash scripts/record_boxes.sh red --start-at 20
+```
+
+23 项单测和原定时入口回归通过，见 `outputs/P2-04/manual_9gacudlb/`。回车模拟终端测试见 `outputs/P2-04/colors_ss38691p/`。60 条各色 20 条、双视频各解码 270 帧，逐回合读回指令、索引和首帧。保存时多按回车未触发下一条。黄盒从第 19 条续录，保存 1 条，录第 20 条时中止，读回 1 条 4 帧。简写命令模拟数据在 `outputs/manual_sim/`。工具终端第一次发送 Ctrl+C 报退出码 1，但已写结束标记，Parquet 可读 17 帧。独立 PTY 复测单色启动器退出码 0，封存 1 条 24 帧。所有测试数据不计真实示教。未改变跟随协议，仍缺确认发送记录。J3 启动条件及现场停止验收待核。
+
+### 2026-12-14 P2-01/02 重新接线后的入口检查
+
+本机 `bash scripts/record_boxes.sh ports` 核对 gs_usb 适配器序列号。相对 12 月 13 日，今天主臂适配器为 can1，从臂适配器为 can0，均 DOWN。未确认适配器至臂端线缆是否仍对应，不凭接口序号启动。已将本项目脚本的跟随、录制和检查入口改为按登记序列号匹配。外部仓库未改动。执行 `bash -n scripts/record_boxes.sh` 通过。用临时目录模拟两种枚举顺序，跟随、三色、单色、断点参数路由正确，未识别适配器被拒。模拟数据核对 J3 +0.784° 能提示超出上次查询上限。
+
+本机 `bash scripts/record_boxes.sh check` 在接口 DOWN 时退出。实际单独执行 `PYTHONPATH="" ../.venv-piperx/bin/python -B -c "from scripts.check_boxes import check_cameras; check_cameras('260722303168', '254922306285')"`，两台 D455 各取得 30 帧 640×480 RGB，未存图像。需现场确认固定和腕部视角。未启用 CAN，未连接或操作机械臂。本次没有运行跟随、录制或实机姿态对齐。
+
+补查 `data/trials/milk_all_20261213-21-05-54-245274/meta/piper_capture.json`，上次在 recording 阶段报 `stop() cannot be called before start()`，完成 0 条，无可用视频或动作。缺少当时异常堆栈，原因待核。今日短时相机测试未复现，不代表实机录制已通过。下一步先核验从臂实时反馈、两臂参考姿态和停止条件，再单条试录，封存后先检查。
+
+### 2026-12-14 P3-01 19:21 红盒首条回放与掉线后检查
+
+现场报告相机线脱落后退出。原始目录 `data/trials/milk_all_20261214-19-21-57-330339/`，主 can1、从 can0。入口记录手动回车起止，已存 1 条，19:22:55 在 waiting 阶段中断。无法从文件确定拔线时刻。事后两台 D455 各读到 30 帧，仅说明短时收流恢复。本次检查未启动跟随或录制。
+
+从项目根执行的检查与回放命令如下。复核脚本中的人工判定仅适用本条。
+
+```bash
+export D=data/trials/milk_all_20261214-19-21-57-330339 O=outputs/P3-01/red_L01_20261214_192157
+export PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 RERUN_ANALYTICS_ENABLED=false
+export PATH="$PWD/../.venv-piperx/bin:$PATH"
+for video in "$D"/videos/*/chunk-000/file-000.mp4; do
+  ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames,avg_frame_rate,duration,codec_name "$video"
+done
+python -B ../Teleop_Data_Collection/scripts/visual_lerobot_v3_rerun.py "$D" --episode 0 --save "$O/episode_000.rrd"
+rerun rrd verify "$O/episode_000.rrd"
+python -B "$O/check_saved.py"
+PYTHONPATH="" ../.venv-piperx/bin/python -B -c "from scripts.check_boxes import check_cameras; check_cameras('260722303168','254922306285')"
+```
+
+- LeRobot v3 本地读回 1 条，Parquet 474 行，双路各完整解码 474 帧，640×480，30 fps，播放时长 15.8 秒。首个相邻接收间隔固定约 349 ms、腕部约 357 ms。Rerun 文件校验通过。抽查 0、280、300、473 帧的两路图像、红盒英文指令、动作和反馈。结果与哈希见 `$O/review.json`，对照图见 `$O/paired.jpg`。
+- 首帧红盒已在绿盘中，约第 9–10 秒人手取出红盒放回桌上。末帧固定视角从左到右红蓝黄，计划 L01 为红黄蓝。托盘部分出画。没有机械臂闭爪、抬起或释放过程。474 帧的主从状态、两种动作值及主臂目标时间戳分别只有一个取值。`action.joint_absolute` 来源为主臂目标，缺少限幅后实际下发记录。
+- 保留原件及原始 pending_review。单独标注 reset、excluded，抓放结果无法判定。该批合格 0 条，计划第 1 条红盒待重录。录制前核对空盘、布局和终端录制提示，保存后再单独复位。
+
+### 2026-12-14 P3-01 19:26 追加三条现场抓放
+
+检查期间发现另一批。19:28:44 在 waiting 退出，已封存。录制进程仍在等待时，Parquet 暂无文件尾，退出后成功读回。复用上节环境，在项目根执行下列检查。
+
+```bash
+export D=data/trials/milk_all_20261214-19-26-30-005235 O=outputs/P3-01/red_L01_20261214_192630
+for video in "$D"/videos/*/chunk-000/file-000.mp4; do
+  ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames,avg_frame_rate,duration,codec_name "$video"
+done
+python -B "$O/verify_closed.py"
+for i in 0 1 2; do
+  python -B ../Teleop_Data_Collection/scripts/visual_lerobot_v3_rerun.py "$D" --episode "$i" --save "$O/episode_00$i.rrd"
+  rerun rrd verify "$O/episode_00$i.rrd"
+done
+```
+
+LeRobot 本地读回 3 条共 2190 行。双路各完整解码 2190 帧，640×480、30 fps。每条首、中、末帧图像可读，指令、动作和反馈与原表一致，3 份 Rerun 回放均通过文件校验。人工看图与逐帧统计保存在 `$O/three.jpg`、`$O/visual_review.jsonl` 和 `$O/verified.json`。逐条原始 outcome 为 pending_review，未替现场操作者判定成功。
+
+| 计划号 | 帧数 | 存储指令 | 画面入盘 | 从臂夹爪反馈示例，张开→夹持→释放（mm） | 处理 |
+|---|---:|---|---|---|---|
+| 1 | 880 | 红 | 红 | 81.6 → 68.7 → 71.8（帧 360、420、600） | 托盘部分出画，待复核 |
+| 2 | 660 | 蓝 | 黄 | 81.5 → 42.3 → 58.6（帧 330、390、540） | 指令不符，排除 |
+| 3 | 650 | 黄 | 蓝 | 67.9 → 43.4 → 63.1（帧 240、300、450） | 指令不符，排除 |
+
+三条初始布局均为固定视角红蓝黄，计划 L01 为红黄蓝，目标顺序为红、蓝、黄。原始标签未修改。三条分别从第 36、50、30 帧才有首次主臂目标时间戳更新，首帧目标比反馈早约 5.13、27.83、10.06 秒。动作仍无真实发送记录，不能验收为训练标签。合计两批保留人工复位 1 条、抓放 3 条，直接可训练 0 条。继续批采前先解决动作溯源和起始数据新鲜度，再按正确布局与指令复验单条。
+
+### 2026-12-14 P3-02 单色分组入口与数据预算
+
+新增 [单色操作说明](SINGLE_COLOR_COLLECTION.md) 和 `scripts/record_boxes.py`。默认预览，显式传入 `--live` 才走现有适配器序列号匹配与实机跟随入口。保留旧入口，外部两仓库无改动。本次未启动机械臂、跟随或相机。旧试采目录不变。已在 Git 忽略区创建 `data/collection/milk_v1/{yellow,red,blue}/`，真实批次将按颜色和时间分目录保存。
+
+单色计划版本 `single_color_six_v1` 依次使用 L01 红黄蓝、L04 蓝黄红、L06 红蓝黄、L03 蓝红黄、L05 黄红蓝、L02 黄蓝红。每格默认录 10 条，单色 60 条，三色 180 条。按已封存批次的颜色、布局 ID、组内序号去重和续录。每格 10 增至 15 时按组补 5 条，总计增加 90 条。保存数与训练合格数分开。失败可用 `f 原因` 加回车保留，并立即重试该计划号。训练清单先按会话独立划分，`scripts/sample_boxes.py` 对合格训练示教按颜色、布局做分层随机抽样。
+
+实机单色入口同时只读观察从臂 SocketCAN 上本机发送回显。原生桥接逻辑不变。每条在 `tx/episode_XXXXXX.jsonl` 记录观察到的时间戳、CAN ID 和原始字节，元数据保存早于录制窗口的主臂目标帧数及首次观察齐四类报文的帧号。回显不能证明发送调用的返回值、每个报文来源或控制器执行结果。原有 action 字段语义未改，仍为 analysis_only。上机首条需核验回显完整性、时间关联和实际发送标签，不据模拟测试认定可直接训练。
+
+实际执行的离线检查如下。
+
+```bash
+bash -n scripts/record_boxes.sh
+python3 -B scripts/record_boxes.py y
+python3 -B scripts/record_boxes.py r --rounds 15
+python3 -B scripts/record_boxes.py b --start-at 12
+python3 -B -m unittest discover -s tests
+PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 ../.venv-piperx/bin/python -B tests/manual_color_smoke.py outputs/P3-02
+```
+
+30 项单测通过，覆盖三色六种排列、位置均衡、自动接续、10 扩 15、失败排除、模拟 CAN 回显方向和时间窗、训练清单抽样。模拟终端测试首次复跑时，等待提示分段到达导致测试误报，改为检查是否真的开启下一条后全部通过。最终样本见 `outputs/P3-02/colors_imki_vpb/`，日志见 `outputs/P3-02/final_smoke.log`。7 个模拟批次均通过双视频解码和 LeRobot 读回。新入口黄色 5 条含 1 条失败重试，跨 10→11 换布局，第 13 条中止，续录号 13。红色、蓝色分别测试末尾 2 条、1 条。未计入真实数据。建议先以 180 条合格训练示教为预算，独立验证和实机测试另计，开发评测后再决定是否扩到 270。
+
+### 2026-12-14 P3-01 黄色单色首批 13 条质检与续录
+
+原始目录 `data/collection/milk_v1/yellow/milk_yellow_20261214-19-49-21-296380/`。19:56:04 在 waiting 封存，13 条均为黄色指令，计划 L01 10 条、L04 3 条，next_slot 为 14。以下检查全部离线，原始数据和元数据未改。预览与启动提示增加明确的下一条计划号，原有 --start-at 参数和跟随逻辑不变。补充单色指南中的收尾步骤。
+
+```bash
+export D=data/collection/milk_v1/yellow/milk_yellow_20261214-19-49-21-296380 O=outputs/P3-02/yellow_20261214_194921
+export PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 RERUN_ANALYTICS_ENABLED=false
+export PATH="$PWD/../.venv-piperx/bin:$PATH"
+python -B "$O/check.py"
+python -B "$O/read.py"
+python -B "$O/trace.py"
+python -B "$O/check_mismatch.py"
+python3 -B scripts/record_boxes.py y
+python3 -B scripts/record_boxes.py y --start-at 14
+python3 -B -m unittest discover -s tests
+git diff --check
+```
+
+- 双视频均完整解码 6701 帧，640×480、30 fps，Parquet 6701 行。LeRobot 抽查每条首、中、末帧的回合号、指令、双图像和动作反馈字段通过。附图 `$O/third{1,2,3}.jpg`、`$O/wrist{1,2,3}.jpg` 与指标 `$O/metrics.json`。两路时间戳为主机接收时刻，不据此认定曝光同步。
+- 第 1 条 449 帧，黄盒已在盘里，人手取出并调整托盘，夹爪反馈全程约 0.3 mm。排除为人工复位，需补 1 条红黄蓝布局的黄盒。第 6 条先有人手复位，再完整抓放，见 `$O/start6.jpg`。标记从本条零基第 178 帧（约 5.93 秒）开始作为候选，需同步裁切图像和状态动作。其余 11 条未见同类复位混入。第 2–10 条实际任务段红黄蓝，第 11–13 条蓝黄红。12 条均看到黄盒被夹持、抬起、松开和直立留在盘内，待现场结果及训练审核。当前候选 L01 9 条、L04 3 条，未将候选计为正式通过。
+- 第 2–13 条先剔除分析窗口前 30–178 帧旧目标，按从臂反馈接收时间回查本机发送回显。5418 帧中 5281 帧的最近历史报文组合与主臂七维目标在 1e-6 绝对容差内相符。其余 137 帧涉及 149 个分包，在前后 0.579 ms 内均能找到相同载荷。仅为时序核对，未用未来数据填充标签，不能证明控制器执行或发送调用结果。回显行号与各分包时间差见 `$O/tx_trace.parquet`，近邻结果见 `$O/mismatch.json`。人工审核建议见 `$O/review.json`，保持 analysis_only。
+- 用从臂夹爪再次张开越过 53 mm 估计这批的释放附近时刻，双视角交叉核对。此后还录了约 3.8–6.5 秒。第 13 条约 13.9 秒开始放开，约 15 秒已撤离，18.2 秒结束，见 `$O/slot13.jpg`。后续以完全释放、夹爪离开、盒子站稳为终点，可留约 1 秒观察，归位和人工复位放到保存后。正式稳定时长仍待确定。
+- 自动续录及手动指定 14 的预览均指向蓝黄红、抓中间黄色、本组 4/10。30 项单测通过。保存数与合格数分开，原计划号 1 后续用 --start-at 1 单独补录，保存后在等待状态封存。本次未启动跟随或硬件。
+
+### 2026-12-14 P3-01 黄色 13 条共享视频的回合边界复核
+
+沿用上一节的 D、O 和离线环境，执行 `python -B "$O/check_boundaries.py" > "$O/boundaries.log" 2>&1`。两机位各一个 MP4。13 条回合起止时间与数据行范围逐一对齐，覆盖 6701 帧。以本机 LeRobotDataset 和 pyav 读每条首帧、倒数第 3 帧、末帧，共 39 个样本。50 步 action 窗口在倒数第 3 帧保留 3 步并标记 47 步填充，在最后一帧保留 1 步并标记 49 步填充。12 个内部边界均未串入下一条动作。此项验证数据加载器，未运行服务器训练或验证训练损失的掩码处理。第 1 条及第 6 条开头的人工复位位于回合内，仍需按审核记录排除。
+
+### 2026-12-14 P3-01 黄色 60 条分布局质检
+
+第一批 13 条沿用 19:49 的原始目录与审核记录。第二批 `data/collection/milk_v1/yellow/milk_yellow_20261214-20-01-55-384277/` 于 20:21:45 在 quota_reached 封存 47 条。两批黄色计划号 1–60 各出现一次。仅离线读取，不改原始视频或标签，不启动跟随。按现场要求，等红色和蓝色采完再合并三色缺口并编写补录程序。
+
+从项目根执行的检查如下。输出目录内的脚本只用于复核本次封存数据，summary.py 包含人工看图判读结果。
+
+```bash
+export D=data/collection/milk_v1/yellow/milk_yellow_20261214-20-01-55-384277 O=outputs/P3-02/yellow_20261214_60
+export PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 RERUN_ANALYTICS_ENABLED=false
+export PATH="$PWD/../.venv-piperx/bin:$PATH"
+python3 -B scripts/record_boxes.py y
+for step in check trace check_mismatch read check_boundaries; do
+  python -B "$O/$step.py" > "$O/$step.log" 2>&1 || break
+done
+python -B "$O/frames.py"
+python -B "$O/bounds.py"
+python -B "$O/summary.py"
+python -B "$O/evidence.py"
+python3 -B scripts/record_boxes.py r
+```
+
+第二批双视频各完整解码 21920 帧，640×480、30 fps，数据表等长。LeRobot 读回 47 条，141 个样本的 50 步动作窗口未跨回合。合计两机位各 28621 帧。第 14 条开头到第二帧主机接收间隔约 0.25 秒，此后第二批相邻接收间隔均小于 100 ms。第二批每条首 30–86 帧沿用录制前的主臂目标。首次观察齐四类发送回显后，19458 帧中 583 帧的主臂目标与反馈时刻最近历史回显组合有差异，涉及 651 个分包，在前后 0.705 ms 内均找到相同载荷。仅作时序诊断，不用未来载荷替换训练动作。每条均有从臂反馈与本机 CAN 回显。最终训练标签、现场结果、稳定时长仍待审核。
+
+固定及腕部视角按回合抽查抓取、抬起、释放和结尾。第 1 条仅人工复位，第 14 条黄盒松爪后侧倒，排除。第 6 条从零基第 178 帧开始保留候选，第 35、40 条尾部人工复位，建议分别保留至零基第 367、413 帧（含）。第 31 条黄盒较靠前。第 15–40 条固定画面内绿盘比前后批次偏左，部分盒子靠近画面边界，后续保持机位和盘位固定。未裁改原件。第 21–30、41、51–53 条共 14 条实际布局与计划不符，按实际顺序单独归组。
+
+| 固定视角从左到右 | 实际抓放候选计划号 | 候选条数 | 按每组 10 条暂缺 |
+|---|---|---:|---:|
+| 红黄蓝 L01 | 2–10 | 9 | 1 |
+| 蓝黄红 L04 | 11–13、15–20 | 9 | 1 |
+| 红蓝黄 L06 | 无 | 0 | 10 |
+| 蓝红黄 L03 | 21–40 | 20 | 0 |
+| 黄红蓝 L05 | 42–53 | 12 | 0 |
+| 黄蓝红 L02 | 41、54–60 | 8 | 2 |
+
+58 条视觉候选中按每组最多 10 条可选 46 条，额外 12 条保留备用。按六组均衡暂缺 14 条，已含两条排除造成的缺口，不能再加 2。逐条判读和建议保留范围见 `outputs/P3-02/yellow_20261214_60/yellow_review.csv`、`yellow_review.jsonl`。分布局缺口见同目录 `yellow_gaps.json`。关键帧 `examples1.jpg` 自上而下为 14、35、40。未生成正式训练集。
+
+### 2026-12-14 P3-01 红色 60 条分布局质检
+
+本地原始目录 `data/collection/milk_v1/red/milk_red_20261214-20-27-09-806492/`，20:48:38 在 quota_reached 封存。红色第 1–60 条保存完整，原始 outcome 均为 pending_review。未启动设备，未覆盖或裁剪原始文件。按现场安排等蓝色完成后再统一处理。
+
+本次从项目根运行以下命令。输出目录内的分析脚本只适用于这一批，summary.py 中的实际摆放和问题编号来自对照画面复核。
+
+```bash
+export D=data/collection/milk_v1/red/milk_red_20261214-20-27-09-806492 O=outputs/P3-02/red_20261214_60
+export PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 RERUN_ANALYTICS_ENABLED=false
+export PATH="$PWD/../.venv-piperx/bin:$PATH"
+python3 -B scripts/record_boxes.py r
+for step in check frames read check_boundaries trace check_mismatch; do
+  python -B "$O/$step.py" > "$O/$step.log" 2>&1 || break
+done
+for step in detail positions refine evidence summary; do
+  python -B "$O/$step.py" || break
+done
+```
+
+- 两路 640×480、30 fps 视频各解码 21577 帧，与 Parquet 行数一致。逐回合核对指令、首中末帧和动作反馈。LeRobot 的 180 个 50 步窗口样本检查通过，59 个内部边界无动作跨回合。第 1 条初始主机接收间隔固定约 284 ms、腕部约 286 ms，位于抓取前。此后双路相邻接收间隔未见超过 100 ms。
+- 各条均有从臂反馈和本机 CAN 发送回显。开头 27–73 帧仍含录制前主臂目标，已标记首次观察齐四类报文的候选起点。其后 18868 帧中，618 帧的最近历史回显组合与主臂目标有差异，涉及的 657 个分包均在前后 0.862 ms 内找到相同载荷。只用于诊断，未用未来载荷替换动作，未据此认定训练标签或控制器执行通过。详见 `tx_trace.parquet` 和 `mismatch.json`。
+- 按回合抽查固定及腕部画面的布局、闭爪、搬运、释放和撤离。部分释放开度低于黄色批次的筛查阈值，第 59 条有两次闭爪，已结合最长稳定夹持区间和画面复核，阶段定位采用 `refined.json`，逐条结论以 `red_review.jsonl` 为准。实际从左到右依次为红黄蓝、蓝黄红、红蓝黄、蓝红黄、黄红蓝、黄蓝红，每组 10 条。均观察到红盒直立入盘并松爪撤离。正式成功仍待现场判定和训练审核。
+- 第 56 条末尾人工复位。建议双视频、状态和动作同步取零基区间 [32, 291)，即保留至第 290 帧。第 59 条第一次闭爪后松开，第二次夹起红盒并入盘。第 60 条搬运时邻近蓝盒转动移位，仍直立。第 59、60 条留作备用。关键帧 `examples1.jpg` 自上而下依次为第 56、59、60 条。
+- 60 条视觉候选中，优先 58 条（含第 56 条裁剪建议），备用 2 条。按布局数量必补 0 条。若希望每个布局均有 10 条一次夹取且未扰动相邻盒子的示教，L02 黄蓝红可选补 2 条，抓最右侧红盒。合并时读取 `outputs/P3-02/red_20261214_60/red_gaps.json` 的 needed 与 optional_extra，分开统计。逐条清单同目录 `red_review.csv` 与 `red_review.jsonl`。黄色暂缺 14 条另计。未生成补录程序或训练集。
+
+## 2026-12-14 蓝色 60 条离线复核与三色补录准备
+
+蓝色样本在 `data/collection/milk_v1/blue/` 下。第一批 `milk_blue_20261214-20-55-29-418659` 录制第 1–6 条，2454 帧。第二批 `milk_blue_20261214-20-58-55-714685` 录制第 7–60 条，17828 帧。两批已封存。本轮未启动硬件，三色原始数据和同学仓库保持原样。
+
+从项目根运行了以下离线检查。批次分析脚本及画面核对结果保存在本机输出目录。
+
+```bash
+export B=data/collection/milk_v1/blue R=outputs/P3-02/red_20261214_60 Y=outputs/P3-02/yellow_20261214_60 O=outputs/P3-02/blue_20261214_60
+export PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 RERUN_ANALYTICS_ENABLED=false
+export PATH="$PWD/../.venv-piperx/bin:$PATH"
+python -B "$O/prepare.py"
+bash "$O/run.sh" check trace check_mismatch
+bash "$O/run.sh" read check_boundaries
+python -B "$O/frames.py"
+python -B "$O/evidence.py"
+python -B "$O/summary.py"
+python -B "$O/handoff.py"
+bash -n scripts/record_boxes.sh
+python3 -B scripts/record_boxes.py retake
+python3 -B -m unittest discover -s tests
+../.venv-piperx/bin/python -B tests/retake_smoke.py outputs/P3-02 > "$O/retake_test.log" 2>&1
+```
+
+- 固定和腕部视频各解码 20282 帧，640×480、30 fps，与 Parquet 对齐。LeRobot 读回 180 个 50 步窗口样本，58 个批内边界的填充检查通过。两批首条的开头有约 0.29 秒接收间隔。
+- 指令均为蓝色。按夹爪反馈检查双路关键帧，57 条观察到蓝盒夹起、直立入盘及撤离。第 7 条 114 帧和第 44 条 107 帧均已在盘内，第 34 条只有 2 帧。三条排除。见 `$O/blue_review.csv`、`blue_review.jsonl`、`evidence1.jpg` 及两路分组关键帧。
+- 每批的 `tx_trace.parquet` 和 `mismatch.json` 记录发送回显对照。取得完整历史回显后比较 17429 帧，524 帧与主臂目标有差异。579 个差异分包均在前后 0.658 ms 内找到相同载荷，仅作时序诊断。未用未来记录回填，尚未验收训练标签或控制器执行结果。
+- 蓝色第 21–30 条实际为黄蓝红，第 41–50 条中 9 条有效画面为红黄蓝。按实摆统计，红黄蓝 18、蓝黄红 10、红蓝黄 0、蓝红黄 9、黄红蓝 0、黄蓝红 20。蓝色缺 21 条，黄色缺 14 条。红色 59、60 有重抓或带动邻盒，保留备用，可选补 2 条。蓝色第 7 条的名额可用原第 41 条，黄色第 41 和 51 条按实际布局交换归组。
+- `$O/provisional_180.csv` 核对了 18 个颜色与布局组合各 10 个名额。原始候选 145 条无重复，含 2 条备用。另 35 个名额待补，所有条目仍待训练审核。未替换或合并数据。
+- `configs/retakes_20261214.json` 共 37 个编号。操作见 `docs/SINGLE_COLOR_COLLECTION.md`。现场入口 `python3 scripts/record_boxes.py retake --live` 留给操作者启动，保存至 `data/collection/milk_v1/补录/`。按 `retake_id` 对应计划名额，逐条保留双视频、反馈、目标、发送回显及结果。失败记录单独保留。实机模式下不足一秒、发送回显报错或未集齐、夹爪反馈开度变化不足 1 毫米的片段自动标失败待重试。其余仍需复核。
+- 预览与 32 项单元测试通过。模拟终端测试输出 `outputs/P3-02/retake_ujcsem02/`，走完全部编号，含第 22 条主动标失败并重试，最终封存 38 条、153 帧，读回通过。补录模式尚未实机验证。
+
+## 2026-12-14 补录复核与 π0.5 离线试训数据 v1
+
+现场已完成 `data/collection/milk_v1/补录/milk_retake_20261214-21-24-23-690159/`。21:38:14 以 quota_reached 封存 37 条、11640 帧。用户决定停止补采。全程离线处理，原始 6 个批次、两份外部仓库未改动。未上传、未启动设备。
+
+从项目根执行以下检查和导出。补录画面分析使用本机输出目录脚本。初次 PyAV 转封装尝试因 libdav1d 编码器名无法识别退出，改为 opaque 模板直接复制原 AV1 数据包。build02 是验收通过后移入目标目录的暂存名，最终目录存在时禁止覆盖。
+
+```bash
+export D=data/collection/milk_v1/补录/milk_retake_20261214-21-24-23-690159 T=outputs/P3-02/retake_20261214
+export PYTHONPATH="" HF_HOME="$PWD/../.venv-piperx/hf" HF_HUB_OFFLINE=1 RERUN_ANALYTICS_ENABLED=false
+export PATH="$PWD/../.venv-piperx/bin:$PATH"
+export O="$T"
+python -B "$T/check.py"
+python -B "$T/frames.py"
+python "$T/inspect_times.py"
+ffmpeg -loglevel error -i "$D"/videos/observation.images.third/chunk-000/file-000.mp4 -vf "select='between(n,5661,6000)*not(mod(n-5661,30))',scale=220:-2,tile=4x3" -frames:v 1 "$T/reset19.jpg"
+python -B scripts/build_milk_pi05.py "$T/build02"
+python -B -c "from scripts.build_milk_pi05 import *; finish(Path('$T/build02'))"
+python -B scripts/check_milk_pi05.py "$T/build02" > "$T/checked.log" 2>&1
+python -B -m unittest discover -s tests
+python -B "$T/manifest.py"
+(cd data/collection/milk_pi05_v1 && sha256sum --quiet -c SHA256SUMS)
+```
+
+构建时分步执行视频统计，最终版 build_milk_pi05.py 已包含 finish，重建可省略单独调用。发布前在暂存目录加入 README.md。验收后在最终目录按 README 的加载方式再次检查索引 0、25000、53381，分别读出蓝、红、黄指令，最后一帧 action_is_pad 合计 49。
+
+- 本轮逐条查看固定和腕部关键帧，结合状态、夹持及释放时间。补录 19 开头为人工复位，见 `$T/reset19.jpg`，保留零基 [306,542) 的完整蓝盒示教。原黄 6、35、40 和红 56 同步裁去复位。按实际布局重排，原蓝 41 填蓝 7，黄 41 和 51 调换名额。原红 59、60 用补录 36、37 替换。人工现场 outcome 未改写，视觉判定用于离线试训。
+- 217 个父回合中保留 143 条原录和全部 37 条补录，合计 180 个独立父回合。5 条不完整、复位或倾倒，30 条同布局富余，2 条已替换，均另列未选清单。三色各 60 条，每个颜色与摆放组合 10 条。全量 train，无独立 val，未混入评测。按回合均衡，按帧蓝 15781、黄 20669、红 16932。
+- 输出 `data/collection/milk_pi05_v1/` 约 447 MiB。LeRobot v3，53382 帧，30 fps，1779.4 秒，两路 640×480。双视频共同关键帧起切，原始包哈希一致，完整解码。状态为从臂七维反馈。动作按 0x155、156、157、159 四包齐全的本机回显重建，单位 rad 和 m。50993 帧选状态时刻后 1/30 秒内第一组完整新目标，2389 帧沿用同回合上一组，最长 1197.12 ms。超过 100 ms 的保持值均与主臂快照一致。保留夹爪原始目标 −0.9 至 97.3 mm，无额外裁限。未用反馈替代动作，未平移轨迹。
+- 53382 行动作全部按原日志行号反解核对，已归档载荷。按释放前夹持反馈中位数加 2 mm 筛查松开时序，反馈相对命令同帧 1 条、晚 1 帧 136 条、晚 2 帧 43 条。回显可追溯至本机接口，驱动发送返回值和控制器逐包执行未知。设备方向、限位和执行端映射仍需在部署前验收。
+- LeRobot 0.5.0、PyAV 读回 540 个 50 步窗口，1080 张图像哈希匹配，动作、语言、状态及尾部 padding 通过。三色同批 action 形状 [3,50,7]，状态 [3,7]。全量 QUANTILES 往返最大绝对误差 2.39e-7。32 项单测通过，30 个交付文件 SHA256 校验通过。详情见训练目录 `audit/validation.json`、`episodes.csv`、`excluded.csv`、`manifest.jsonl`、`frame_map.parquet` 与 `tx_payload.parquet`。
+- 采集机直接导入 PI05Config 时，LeRobot 的策略初始化经 GROOT 抛出 TypeError，提示 backbone_cfg 在默认字段后。改用独立的数据集、特征转换及归一化模块完成离线检查，未改采集环境。尚未实跑 π0.5 前向、训练或上机测试。
