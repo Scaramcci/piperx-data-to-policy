@@ -62,7 +62,7 @@ L1 原型的实现缺口
 | U7 | 服务器访问/GPU数量/显存/存储配额 | 用户给访问与额度，Codex P2-01/P5-02实测 | 决定batch/规模，不把8卡当单卡 |
 | U8 | checkpoint/依赖兼容、trainable参数与吞吐 | Codex P5-01/02，版本锁/参数/资源报告 | 决定训练方案、预算和运行入口 |
 | U9 | 实际RPC延迟、K/频率、超时/过期窗口 | Codex P6-01/02＋现场约束，deploy.yaml | 通过后才P6-03；慢则修传输/算力而非放宽安全窗口 |
-| U10 | 数据有效率、审核成本与总预算 | 双方P2/P3/P4/P7，budget/costs | 决定50→100→300，质量池不足先补/缩范围 |
+| U10 | 数据有效率、审核成本与总预算 | 双方P2/P3/P4/P7，budget/costs | 核对 A/B 各 90、C/D 各 180 的覆盖和预算，缺口复核现有来源 |
 | U11 | 发布账号/许可/脱敏与范围 | 用户P7-04，DATASET_CARD/publication_manifest | 仅阻塞公开发布，不阻塞本地合规研究与文档 |
 
 需要用户明确选择：实际物体/包装和托盘、服务器及存储额度、现场监护与可操作时间、发布范围/许可/账号。频率、动作映射、batch、阈值等由指定测量任务取得，不把所有未知推回用户。改固件/更换传输硬件/扩大任务范围先给证据与影响再决定。
@@ -75,27 +75,30 @@ L1 原型的实现缺口
 | DOC-02 桌面演练与结构检查 | `pass` | 见本文末尾；不代表实验完成 |
 | P1-01 | `blocked` | 完成桌面盘点和填写表。等待实物、称量、托盘内区与照片（U1） |
 | P1-02 | `blocked` | 布局与矩阵字段就绪。等待桌面坐标、重复复原与可达证据（U1/U3/U6） |
-| P1-03 | `blocked` | 已记录用途和候选预算。实际分组、配额和矩阵等待对象及布局确认 |
+| P1-03 | `needs_review` | v1 六排列 × 三色各 10 条，全量 train。17 日按单模型现场卡验证 |
 | P2-01 | `blocked` | Mac 和服务器资源已盘点。现场设备身份、连接权限、固件及个人 GPFS 配额仍待确认（U2/U3/U7） |
 | P2-02 | `needs_review` | 采集与停止契约、23 项假设备测试通过。真实适配器和现场停止关卡待验（U2–U5） |
-| P2-03 | `not_started` | 按模块生成真实证据后更新 |
-| P2-04 | `not_started` | 按模块生成真实证据后更新 |
-| P3-01 | `not_started` | 按模块生成真实证据后更新 |
-| P3-02 | `not_started` | 按模块生成真实证据后更新 |
-| P3-03 | `not_started` | 按模块生成真实证据后更新 |
-| P4-01 | `not_started` | 按模块生成真实证据后更新 |
-| P4-02 | `not_started` | 按模块生成真实证据后更新 |
-| P4-03 | `not_started` | 按模块生成真实证据后更新 |
-| P5-01 | `blocked` | 固定版 LeRobot CPU 环境已安装。待解决 CUDA 运行条件、官方 tokenizer 授权及基座权重预算 |
-| P5-02 | `not_started` | 按模块生成真实证据后更新 |
-| P5-03 | `not_started` | 按模块生成真实证据后更新 |
-| P6-01 | `not_started` | 按模块生成真实证据后更新 |
+| P2-03 | `needs_review` | 真实主从跟随、双路视频与回显已有证据，部署前复核物理映射与停止 |
+| P2-04 | `needs_review` | 本轮采集和补录结束，共 217 个原始回合，保留现场结果待核字段 |
+| P3-01 | `needs_review` | 已有双视角关键帧与动作时序复核，待统一回放工具 |
+| P3-02 | `needs_review` | 已整理三色与补录审核记录，原始现场结果仍为 pending_review |
+| P3-03 | `in_progress` | 已复核 52 组关键帧，事件时间和独立复标未完成 |
+| P4-01 | `needs_review` | 已有批次异常检查，待校准与独立参考集复核 |
+| P4-02 | `needs_review` | v1 具备父回合、帧映射和原始哈希，待复现检查 |
+| P4-03 | `needs_review` | 本地与服务器均已读回，360 个首尾窗口通过。现场动作物理映射待复核 |
+| P4-04 | `in_progress` | 180 条已排序，14 条邻盒可见性或位移告警，待独立复标 |
+| P5-01 | `pass` | 单卡 A6000 已严格加载 S2，版本与 tokenizer 适配差异见 12 月 15 日记录 |
+| P5-02 | `needs_review` | 离线短跑、固定噪声重载和正式续训通过。现场单位和边界待核验 |
+| P5-03 | `in_progress` | C、A 均完成 6000 步并通过离线复验，B 已恢复断点并继续训练 |
+| P5-04 | `in_progress` | ACT 已通过十步 CPU 试训，GPU 训练排在 B 组离线验收之后 |
+| P6-01 | `in_progress` | C 组恢复资料准备中，同步推理服务与现场客户端联调待完成 |
 | P6-02 | `not_started` | 按模块生成真实证据后更新 |
 | P6-03 | `not_started` | 按模块生成真实证据后更新 |
 | P6-04 | `not_started` | 按模块生成真实证据后更新 |
-| P7-01 | `not_started` | 按模块生成真实证据后更新 |
-| P7-02 | `not_started` | 按模块生成真实证据后更新 |
-| P7-03 | `not_started` | 按模块生成真实证据后更新 |
+| P6-05 | `deferred` | 本轮取消异步与 RTC 对照 |
+| P7-01 | `in_progress` | 固定训练预算与选型规则，A/B 各 90 条及独立统计已生成，17 日只用固定 C 组，验证量到场前按时间确定 |
+| P7-02 | `not_started` | 仅 C 组同步可行性验证，默认 9 次，可提前结束，允许无实机结果 |
+| P7-03 | `not_started` | 按已有证据做简短结果和失败分析 |
 | P7-04 | `not_started` | 按模块生成真实证据后更新 |
 
 ## 执行交接模板
@@ -544,3 +547,193 @@ python -B "$T/manifest.py"
 - 53382 行动作全部按原日志行号反解核对，已归档载荷。按释放前夹持反馈中位数加 2 mm 筛查松开时序，反馈相对命令同帧 1 条、晚 1 帧 136 条、晚 2 帧 43 条。回显可追溯至本机接口，驱动发送返回值和控制器逐包执行未知。设备方向、限位和执行端映射仍需在部署前验收。
 - LeRobot 0.5.0、PyAV 读回 540 个 50 步窗口，1080 张图像哈希匹配，动作、语言、状态及尾部 padding 通过。三色同批 action 形状 [3,50,7]，状态 [3,7]。全量 QUANTILES 往返最大绝对误差 2.39e-7。32 项单测通过，30 个交付文件 SHA256 校验通过。详情见训练目录 `audit/validation.json`、`episodes.csv`、`excluded.csv`、`manifest.jsonl`、`frame_map.parquet` 与 `tx_payload.parquet`。
 - 采集机直接导入 PI05Config 时，LeRobot 的策略初始化经 GROOT 抛出 TypeError，提示 backbone_cfg 在默认字段后。改用独立的数据集、特征转换及归一化模块完成离线检查，未改采集环境。尚未实跑 π0.5 前向、训练或上机测试。
+
+## 2026-12-14 冻结服务器与实机阶段计划
+
+用户确认六项正式工作。以 [项目计划](PROJECT_PLAN.md) 为准，旧记录中的扩采建议和小批次预算保留作历史。沿用 180 条 v1，不再安排新示教。取消单相机与双相机消融、自然语言交互界面、LoRA 与其他微调方式对比及 270 条扩采。
+
+- 先接入服务器做 P5-01～02，校验数据、依赖、权重与真实批次。先训全量 π0.5 C 并验证同步部署。并行将现有检查脚本整理成 P4-04 自动化质检工具。
+- P7-01 统一管理 A 随机 90、B 精选 90 和 C 全量 180 的质量与规模对照。D 按 P5-04 用相同 180 条训练 ACT 基线。P6-05 在 C 上比较同步、异步推理与 RTC。P7-02 加入语言与位置泛化，P7-03 交付失败分析和可视化。
+- 四组同步主比较目标 240 回合，现场紧张可在开测前统一缩至 120 回合。额外泛化和执行方式实验独立核算，预先冻结分母。每个实验单独记录进度，未实测的项目不填成绩。
+- 本次只修改计划、配置说明和状态表。核对 v1 的 meta/info.json、audit/validation.json 和 audit/manifest.jsonl，检查模块任务编号、相对链接及 `git diff --check`。未修改训练数据、启动训练或操作设备。
+
+## 2026-12-15 服务器恢复与离线训练准备
+
+**P5-01**　用户提供 24 小时窗口。复核已有 SSH 主机指纹后登录，使用原 GPFS 项目目录。分配 1 张 RTX A6000，49140 MiB，驱动 570.124.06，CPU 配额 12 核，/dev/shm 4 GiB。命令包括 `nvidia-smi --query-gpu=index,name,memory.free,memory.total,utilization.gpu,driver_version --format=csv`、`df -h`、`cat /sys/fs/cgroup/cpu.max`。未改原 CPU 环境。没有接入机械臂或公开上传。
+
+- 项目目录记为 P，父目录中的 pi05-shared 记为 S。SSH 传入 data/collection/milk_pi05_v1.zip，压缩包 SHA-256 为 `b5f33f9f430e08bf9ac88965b64691a3b5d60dc1832b0a5b7233bda9fbb7aedf`，用原 Python 3.12 的 `python -m zipfile -e milk_pi05_v1.zip .` 解压，在训练目录执行 `sha256sum -c SHA256SUMS`，30 项通过。
+- 独立环境 `.envs/lerobot-cu128-t28` 使用已缓存的 LeRobot 0.7.1 固定源码、Transformers 5.22.2、PyTorch 2.8.0+cu128、torchvision 0.23.0+cu128 和 torchcodec 0.7.0。早期 2.9.1 新下载过慢，已停止这次安装。新环境复用服务器现有 Python 3.12 的 PyTorch、torchvision、Triton 和 NVIDIA 库链接，未写入提供库的环境。复现时需重新安装对应版本。uv pip check 的 101 项依赖通过。该 Torch 不支持无关 Praxis 的部分编译接口，在新环境取消 PraxisPolicy 的提前导入。保留原 PI05 实现。详见服务器 `outputs/P5-01/20261215/` 的 freeze28.txt、check28.log、torch28-praxis.patch 和 mapping.log。
+- Google tokenizer 端点返回 HTTP 401。改用服务器原有 OpenPI PaliGemma SentencePiece 模型，SHA-256 和基座版本见 `configs/experiments/milk_v1.json`。按锁定版 LeRobot 做状态分位数归一化与提示词生成，添加 BOS，无 EOS，右侧填充到 200。三个同状态异色提示的 token 序列不同，全量最长 51 个 token。未验证它与受限的 Hugging Face 版本逐 token 等价，推理须复用同一适配器。
+- 两路各 53382 帧全解码，核对 1080 个 RGB 哈希。用锁定版 resize_with_pad_torch 生成 224×224 半精度缓存，逐回合首尾 360 个窗口对照原始 LeRobot 读回，检查双图、任务、状态、动作及尾部掩码。缓存放在当前容器私有 /tmp，容器更换后需从训练包重建。模型文件头与模型之间 437 个视觉参数名多一层 vision_model。移除该层名字后 813 个键与形状完全匹配，脚本强制校验整份权重和 strict=True。随机参数测试只测资源，未用作训练初始化。
+
+**P4-04 / P7-01**　新增只读质检脚本及训练预算快照。逐帧核对发送原始字节、行号与时刻，验证父回合、切片、指令、图像接收时刻和动作映射。全量 180 条通过这批技术检查。分层随机种子 20261215，A 候选 90 条，每格 5 条。B 待校准，不从训练结果倒推排序。训练集没有独立验证集。现场评测卡和最终分母仍待冻结。
+
+```bash
+PYTHONPATH="" ../.venv-piperx/bin/python -B scripts/audit_pi05_release.py data/collection/milk_pi05_v1 outputs/P4-04/audit_20261215 --raw data/collection/milk_v1
+PYTHONPATH="" ../.venv-piperx/bin/python -B -m unittest discover -s tests
+```
+
+本地 35 项测试通过。产物为 `outputs/P4-04/audit_20261215/audit.json` 和 `episode_metrics.csv`。此次自动检查未判断硬件安全边界、邻盒干扰或正式评分规则。
+
+### 2026-12-15 全量 C 组启动与断点恢复
+
+**P5-01～03**　S2 的 model.safetensors 共 14,467,165,872 字节，SHA-256 与固定清单一致，见 `configs/experiments/milk_v1.json`。运行入口直接调用锁定版 LeRobot PI05Policy。实际配置见 `checkpoints/C_20261215/plan.json`，脚本快照见 `outputs/P5-02/20261215/`。本地和服务器的训练、数据适配与启动脚本 SHA-256 一致。
+
+在服务器项目根目录执行下列阶段。以下省略等待基座校验完成的外层启动器，对应本次运行的参数。缓存只在空目录构建。已有后台训练时只执行最后的进度查询。绝对截止时间限本次使用。
+
+```bash
+P=$PWD
+S=${P%/*}/pi05-shared
+D=$P/data/collection/milk_pi05_v1
+C=/tmp/px15-8e16-milk-v1
+T=$S/openpi-cache/big_vision/paligemma_tokenizer.model
+R=$P/outputs/P5-01/20261215
+Q=$P/outputs/P5-02/20261215
+RUN=$P/checkpoints/C_20261215
+source "$S/activate.sh" piper-lerobot
+python -Bu scripts/pi05_data.py "$D" "$C" "$T" >"$R/cache.log" 2>&1
+export PIPERX_CACHE="$C" PIPERX_RUN_ID=20261215 PIPERX_DEADLINE=1797385800
+nohup setsid bash scripts/run_milk_c.sh </dev/null >>"$Q/launcher.log" 2>&1 &
+echo $! > "$Q/launcher.pid"
+# 以下检查在第 10 步断点写入后启动
+source "$P/.envs/lerobot-cu128-t28/bin/activate"
+nohup setsid python -Bu scripts/check_milk_predictions.py "$D" "$RUN" "$Q/sample_report.json" \
+  --launcher-pid "$(cat "$Q/launcher.pid")" --deadline "$PIPERX_DEADLINE" </dev/null >"$Q/sample_report.log" 2>&1 &
+echo $! > "$Q/sample_report.pid"
+python3 -B scripts/milk_training_status.py
+```
+
+- 北京时间 10:19 进入独立 probe。基座共 4,143,404,816 个参数，训练动作专家与投影层共 693,422,112 个。真实微批 1、2、4 分别耗时 0.228、0.340、0.563 秒，微批 4 峰值 allocated 32,395 MiB、reserved 35,522 MiB。固定三色各一段做 100 步拟合，首末记录 loss 分别为 0.311862 和 0.001264。固定噪声下重载前后三段 50×7 动作最大绝对差为 0。详见 `probe/probe.json`。短跑参数仅用于诊断。
+- 10:21 C 从原始 S2 重新初始化。AdamW，峰值学习率 0.000025，200 步预热，余弦衰减至 10%，BF16 混合精度，微批 4 × 累积 4，有效批量 16。种子 20261215，先均匀抽回合再均匀抽帧。目标 6000 步共 96,000 个窗口，平均每条约 533 次。每 1000 步保存专家权重，优化器保留最近两份。候选为 2000、4000、6000 步。每份专家权重均需配合基座、相同 tokenizer、适配代码和 stats.json。
+- 10:22 在 `checkpoints/C_20261215/step_000010/` 保存后主动退出训练进程。新进程重载基座，验证计划、专家与优化器哈希，恢复 CPU、GPU 及抽样随机状态。10:23 观察到 restored 10 和 update 20。10:24:50 达 60/6000，恢复后均速 2.17 秒/步，峰值 allocated 34,062 MiB。进度、断点与完成分别以 progress.json、latest.json、finished.json 为准。后台启动器设 12 月 16 日 09:50 北京时间上限，提前约 5 分钟尝试存盘。尚未启动 A、B 或 ACT。
+- 启动证据快照已取回本地 `outputs/P5-01/20261215/evidence/`。每个断点的 sample_predictions.npy 固定取蓝、红、黄三段训练窗口，分别自回合 0 第 136 帧、39 第 155 帧、118 第 120 帧起算，索引从 0 开始。第 10 步 J3 有 12/150 个值高于示教最大值，最大差 0.07999 rad，其余六维均在示教范围内。本地和服务器的 sample_report.json 哈希一致。后续报告由同机 CPU 进程随本轮断点更新，保存在 `outputs/P5-02/20261215/sample_report.json`。这些范围只描述训练数据分布，不能推断硬件限位或泛化表现。
+- 下一步核验最终权重、离线反归一化预测、推理耗时和部署清单。正式实机前仍需完成现场映射、停止和接管验收。本轮未发机械臂命令。
+
+### 2026-12-15 C 组中期检查和 A 组接续
+
+**P5-03**　按服务器 UTC 加 8 小时记录北京时间。C 从第 10～500 步到第 2310～2800 步，每 10 步抽一个日志点，两段各 50 点，均值从 0.08198 降至 0.04035。第 2000 步的专家权重、优化器及 200 个等间隔训练记录通过校验。固定三段训练窗口共 150 个动作，1000 和 2000 步的七维均未超出示教范围，六轴平均绝对误差从 0.0944 降至 0.0762 rad，夹爪从 5.40 降至 4.24 mm。固定输入只用于排查训练异常。模型仍待独立实机评测。
+
+**P7-01**　沿用 v1 的入选条件与此前随机种子，独立复算 A 的 90 个父回合，三色 × 六排列每格 5 条，覆盖六个采集批次，含 19 条补录。26,970 帧，899 秒。按原构建算法重新计算状态和动作统计，重新编码状态及指令，只通过原帧号共享只读图像缓存。清单与统计文件在 `outputs/P7-01/20261215/A/`。服务器以 CPU 核对 90 条的首尾和 3 个固定窗口，逐行检查帧索引、尾帧掩码及动作往返，模拟 6000 × 16 个采样起点，全部在 A 内。A 的清单 SHA-256 为 `9c4f315b7e7021c401e1d7a3d47e8d90785d210a7bab678b5c6857b2cf8dbe65`，统计 SHA-256 为 `a83845bffe0b9c49cb053b4521acaeec26bd2c131b22009512e09e8ede91998c`。
+
+**P3-03**　为 B 的评分校准预抽 52 个独立父回合。每个颜色和布局组合按来源排序，随机起点系统抽取两条，分别供校准和独立审核。每格各一条，共 36 条。另补 9 条带复核备注的示教和 7 条未入选的问题或纠偏示例，合计校准 27、审核 25。盲审空表和对应关系分开存放。此拆分只评估质检规则。未完成独立复标、质量分或 B 的选取。
+
+本地命令如下。生成步骤使用新目录。
+
+```bash
+../.venv-piperx/bin/python -B scripts/milk_subset.py data/collection/milk_pi05_v1 outputs/P4-04/audit_20261215/audit.json outputs/P7-01/20261215/A
+python3 -B scripts/milk_review_split.py data/collection/milk_pi05_v1 outputs/P3-03/review_20261215
+PYTHONPATH="" ../.venv-piperx/bin/python -B -m unittest discover -s tests
+bash -n scripts/run_milk_after_c.sh
+git diff --check
+```
+
+训练服务器保留 C 的原始运行脚本和缓存。A 使用 `outputs/P5-03/20261215/` 中的单独快照，冻结文件见 frozen.sha256。以下为本次接续的运行参数。队列已在后台启动，不重复运行。进度查询用最后一行。
+
+```bash
+P=$PWD
+S=${P%/*}/pi05-shared
+Q=$P/outputs/P5-02/20261215
+J=$P/outputs/P5-03/20261215
+M=$P/checkpoints/pi05_base-22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0
+D=$P/data/collection/milk_pi05_v1
+C=/tmp/px15-8e16-milk-v1
+T=$S/openpi-cache/big_vision/paligemma_tokenizer.model
+SUB=$J/outputs/P7-01/20261215/A
+source "$S/activate.sh" piper-lerobot
+source "$P/.envs/lerobot-cu128-t28/bin/activate"
+CUDA_VISIBLE_DEVICES="" python -Bu "$J/scripts/check_milk_subset.py" --data "$D" --cache "$C" --tokenizer "$T" --subset "$SUB" --report "$J/inputs_A.json"
+python -Bu "$J/scripts/verify_milk_run.py" --run "$P/checkpoints/C_20261215" --logs "$Q" --data "$D" --source "$Q" --base "$M" --config "$J/configs/experiments/milk_v1.json" --cache "$C" --tokenizer "$T" --report "$J/verified_C.json" --group C --preflight
+export PIPERX_RUN_ID=20261215 PIPERX_DEADLINE=1797385800 PIPERX_CACHE="$C"
+nohup setsid bash "$J/scripts/run_milk_after_c.sh" </dev/null >>"$J/launcher.log" 2>&1 &
+echo $! >"$J/launcher.pid"
+python3 -B scripts/milk_training_status.py
+```
+
+12:08:54 启动器进入 waiting_for_C，已查到 flock 正在等待同一 GPU 锁。C 正常退出后检查 6000 步完成标记、日志连续性、候选权重与优化器哈希，按 C 快照重载第 6000 步。固定噪声复现误差容差为 atol/rtol 各 1e-5。三段固定样本超出示教范围、非有限值或同场景任一颜色对六轴预测完全相同，均暂停接续供复核。指令响应有差异不能证明选色正确。结果写入 verified_C.json 和同名 npz。通过后才短跑 A，再从相同原始基座以相同预算训练 A，验证第 10 步续训，最后离线复验。任何阶段失败均停在对应日志，时间上限沿用 12 月 16 日 09:50。B 和 ACT 未加入本次队列。无硬件动作。
+
+**半程复查**　北京时间 12:17 已到 3160/6000，平均 2.18 秒/步。再次执行上述 preflight，第 3000 步模型与优化器通过，300 个每十步采样的更新记录完整且数值有限。2510～3000 步平均 loss 为 0.03982。第 3000 步三段固定样本均在示教范围，六轴 MAE 0.0714 rad，夹爪 MAE 5.75 mm，后者高于第 2000 步，需继续观察抓取和释放。半程日志、预测检查、A 的预检和冻结清单已取回 `outputs/P5-03/20261215/mid/`。清单中的 12 项与本地哈希一致，38 项本地单测通过。A 仍在排队。
+
+### 2026-12-15 C 完成、A 续训、B 与 ACT 离线准备
+
+**P5-03**　北京时间 14:00:38，C 组完成 6000 步，14:02:04 离线验证通过。最终专家文件 `checkpoints/C_20261215/step_006000/expert.safetensors` 的 SHA-256 为 `fc2c98c864e139482ebd759e7685fe52b66043e35755d4eda0089cff3614336c`。最后 50 个等间隔日志点平均 loss 为 0.03121。固定噪声重载最大误差 0。三段训练窗口的 150 个七维动作都在示教范围内，六轴 MAE 均值 0.04117 rad，夹爪 MAE 3.47 mm。使用三段起始观测做同图同状态换指令，九次两两比较均有响应差异。没有实机成功率证据。
+
+A 组 14:02:04 进入独立短跑，14:03:41 从原始基座开始正式训练，14:04:49 进入第 10 步恢复流程。对 4000 步专家、优化器和 400 个日志点执行 preflight 通过。17:09:29 已到 5080 步，约 2.18 秒/步。训练结束和离线通过分别查看 `checkpoints/A_20261215/finished.json` 和 `outputs/P5-03/20261215/verified_A.json`。
+
+**P3-03、P4-04、P7-01**　复查 52 个父回合的固定相机关键帧，45 条 v1 的最终画面均为目标直立入盘。7 条未入选参考里，3 条没有完整抓放、1 条人工复位、1 条侧倒、2 条最终入盘但原记录标出重抓或邻盒干扰。复核依据和首轮录入分别见 `outputs/P3-03/review_20261215/` 的 frames/、first_entry.csv 和 frame_review.csv。对照单条图条修正了 R006、R016～018 的颜色录入。已接触部分原标签，未将此次单人关键帧检查计为独立双盲验证。没有逐帧标定离地与释放时刻。
+
+- 用校准部分的 23 条 v1 轨迹构建参考分布。成本为关节加速度 P95 和释放前停顿占比的经验分位之和，另加两项等权平均的时间指标分位，分别为双图最大时间差与沿用上条命令的帧占比。停顿代理采用六帧间六轴位移范数小于 0.01 rad。以原释放估计截断搜索，检查闭合后重新张开再闭合。首尾邻盒色块中心位移超过校准 P95（10.34 像素）或色块不清的 14 条不选入 B。画面里存在夹爪遮挡，告警不等同实际碰撞。未改写 C、A 或原录制数据。
+- 每格先匹配来源，再控制与 A 总时长差在 10% 内，按总成本排序，同分按父回合名。B 90 条、26,394 帧、879.8 秒，与 A 重合 43 条。18 格时长均达标，17 格来源计数相同，黄目标红黄蓝布局中 B 比 A 少一条补录，多一条原录。A/B 平均停顿 8.03%/5.04%，最大双图偏差的均值 5.38/4.65 ms，沿用命令占比均值 4.48%/3.36%，关节加速度 P95 的均值 11.61/11.71 rad/s²。质量收益待配对评测，遮挡和采集批次仍可能影响比较。
+- B 清单、规则和独立归一化统计位于 `outputs/P7-01/20261215/B/`。明细位于 `outputs/P4-04/score_20261215/metrics.csv`。独立服务器目录 `outputs/P5-03/B_20261215/` 的 inputs_B.json 确认首尾和固定窗口共 183 个，96,000 个模拟起点均在组内。初版清单 SHA-256 为 `2c0705f077fa4940db9871a6a367c7cb424edc7f4c74ccae84ebc9a450369140`。
+
+**P5-04**　D 使用 C 全部 180 条，固定与腕部两路 RGB，224×224，ImageNet 归一化。将蓝、红、黄顺序的独热码拼在标准化七维反馈后，输入 10 维，预测 50×7 绝对动作。LeRobot ACT 共 51,576,711 参数，torchvision ResNet18 默认 ImageNet 权重已验哈希。CPU 微批 3 跑 10 步，检查末帧补齐、反向更新、保存重载。同图换色三对预测均有区别，重载误差为 0。拟定正式批量 16、6000 步，主学习率 1e-4、骨干 1e-5，未测 GPU 吞吐。B、D 均未启动正式训练或自动排队。
+
+在本地运行以下命令。评分前需有本次 frame_review.csv，生成清单时输出目录必须为空且未创建。
+
+```bash
+../.venv-piperx/bin/python -B scripts/milk_quality_frames.py
+../.venv-piperx/bin/python -B scripts/milk_quality.py
+PYTHONPATH="" ../.venv-piperx/bin/python -B -m unittest discover -s tests
+bash -n scripts/run_milk_bd.sh
+git diff --check
+```
+
+在服务器项目根目录复用前节 S、C、T、D、J、M 和两次 source 的训练环境。ACT 通过 torchvision 的 ResNet18_Weights.IMAGENET1K_V1.get_state_dict 预取并校验权重。以下是本次检查使用的命令，probe 为首次写入的新目录。
+
+```bash
+B=$PWD/outputs/P5-03/B_20261215
+K=$PWD/outputs/P5-04/20261215
+export TORCH_HOME="$K/torch" CUDA_VISIBLE_DEVICES=""
+python -Bu "$K/train_milk_act.py" --data "$D" --cache "$C" --out "$K/probe" --mode probe
+python -Bu "$B/scripts/check_milk_subset.py" --data "$D" --cache "$C" --tokenizer "$T" --subset "$B/outputs/P7-01/20261215/B" --report "$B/inputs_B.json"
+python -Bu "$J/scripts/verify_milk_run.py" --run "$PWD/checkpoints/A_20261215" --logs "$J" --data "$D" --source "$J/scripts" --base "$M" --config "$J/configs/experiments/milk_v1.json" --cache "$C" --tokenizer "$T" --report "$J/verified_A.json" --group A --subset "$J/outputs/P7-01/20261215/A" --preflight
+bash "$K/run_milk_bd.sh" check
+python3 -B scripts/milk_training_status.py
+```
+
+本地 41 项测试通过。服务器 check 返回 B inputs and D CPU probe verified。日志和数值证据读回至 `outputs/P5-04/20261215/evidence/`。核对了 B 的冻结文件和 ACT 入口哈希，并从 verified_C.npz 重新计算三段误差。无机器人发送。
+
+### 2026-12-15 A 完成，B 与 ACT 自动接续
+
+**P5-03 / P5-04**　用户将本次可用窗口更新为连续 72 小时，并要求后续计划内训练自动接续。按原窗口起点 12 月 15 日 10:00 北京时间计算，沿用 10 分钟余量，启动器截止时间调整到 12 月 18 日 09:50。现场反馈有低利用率持续 3 小时回收的风险，未独立核实平台规则。训练在同一张 GPU 串行执行，A 和 B 的离线验收完成后即交接。失败写入日志并停止，ACT 完成后本轮训练结束。没有空转保活任务。
+
+- 北京时间 17:42:12，后台进程 191462 进入 waiting_for_A。A 组 17:42:49 完成 6000 步。17:43:54 验收通过，固定噪声重载误差为 0，三段固定训练样本各维均在示教范围。最终专家文件 `checkpoints/A_20261215/step_006000/expert.safetensors` 的 SHA-256 为 `e2cacd11c4af10570bbf24cdfbce344d06a945718fd2ed4e2fcb1135246697cc`。A 和 C 的固定样本不同，不能按训练损失或这几段的误差排名。
+- 同秒进入 B 组独立试训。100 步试训通过，17:45:26 从原始基座开始正式训练。17:46:43 进入恢复流程，17:47:29 完成第 10 步恢复。17:50:22 到 90 步，采样 GPU 利用率 100%，显存 34,914 MiB。随后归档到 130 步，平均约 2.16 秒/步。实际训练清单和统计与本地 B 组冻结版本逐字节相同。
+- D 组已排队。B 组目标 6000 步，须通过原定的权重、重载、动作和指令响应复验后才进入 D。ACT 使用 C 全部 180 条独立训练 6000 步，最终检查权重哈希、重载误差和三对目标颜色响应。未授权实机动作。
+
+本地 `scripts/run_milk_bd.sh` 以独立快照 `run_milk_bd_chain.sh` 上传，保留原版本。两端 SHA-256 为 `b049e8858f42c6749f3283548a5ae7b0537b574743a585c7537c287f77d100b2`。在服务器项目根目录执行了下列命令。已运行时，只需用最后一行查询。
+
+```bash
+K=$PWD/outputs/P5-04/20261215
+export PIPERX_DEADLINE=1797558600 PIPERX_CACHE=/tmp/px15-8e16-milk-v1
+bash -n "$K/run_milk_bd_chain.sh"
+bash "$K/run_milk_bd_chain.sh" check
+nohup setsid bash "$K/run_milk_bd_chain.sh" chain </dev/null >>"$K/bd.log" 2>&1 &
+python3 -B scripts/milk_training_status.py
+```
+
+阶段日志为 `outputs/P5-04/20261215/bd.status`，B 组日志位于 `outputs/P5-03/B_20261215/`，D 正式启动后写入 `outputs/P5-04/20261215/train.log`。本地快照在 `outputs/P5-04/20261215/chain-evidence/`。新增离线队列测试覆盖 B 通过后交接 D，以及 B 失败时禁止启动 D。
+
+### 2026-12-15 改为 17 日晚单模型验证
+
+**范围覆盖旧计划**　用户可用现场时间大幅缩短，可能无法上机。全部实机机会含检查与调试上限 120 次。取消本轮模型间实机对照、多检查点选型、泛化及执行方式对照。继续已授权的服务器训练队列，其他组只留作离线资料。现场固定 C 组第 6000 步、同步方式、训练原句，默认 9 次。时间很短只做 3 次，充裕时可预选 18 次。无条件则 0 次，提前中止也保留结果。详见[项目计划](PROJECT_PLAN.md)、[现场卡](FIELD_20261217.md)与[当前结果](RESULTS.md)。
+
+- **P7-01～03**　新增纯离线记分与备份校验工具 `scripts/field_c.py`。核对 18 行顺序与文档一致，3 条英文原句与 v1 和 C 组报告相同。测试覆盖颜色与位置覆盖、额度、跳号、接管、未判定、提前结束及零回合。没有创建正式实机结果。同步客户端、现场零发送、停止与接管验收仍待完成。
+- **P5-03 / P7-04**　以服务器时钟北京时间 18:54:48 为快照，B 在 1870/6000 步，ACT 待 B 复验后启动。本次只读检查服务器状态，未改训练参数和队列。在本地私有目录 `checkpoints/field_C_20261217/` 备份固定 C 组推理所需文件，路径受 Git 忽略。训练优化器、整套 Python 环境和图像缓存不在本次推理备份内。使用已有私有 SSH 连接从服务器项目目录读出文件，以下用 GPU 指代该 SSH 连接，P 代表服务器项目目录，S 为服务器共享依赖目录。
+- **P6-01**　本机沙箱内无法读取驱动，在主机执行 `nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv` 读出 RTX 4090 Laptop 16376 MiB。采集环境 Python 包为 torch 2.10.0+cpu、LeRobot 0.5.0、Transformers 5.5.4，缺 sentencepiece。与训练环境不一致，未改采集环境，尚未证明本机推理可用。现场需要确认服务器可用或另行验证兼容推理环境。没有连接机械臂或授权运动。
+
+本次文件传输命令的脱敏等价形式如下。避免覆盖已有备份。服务器固定版本基座目录为 `checkpoints/pi05_base-22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0`。
+
+```bash
+ssh GPU 'cd "$P" && python3 -B scripts/milk_training_status.py'
+out=checkpoints/field_C_20261217
+mkdir -p checkpoints
+mkdir "$out"
+ssh GPU 'cd "$P" && tar -cf - checkpoints/C_20261215/{plan.json,stats.json,latest.json,finished.json,step_006000/{checksums.json,sample_predictions.npy}} outputs/P5-02/20261215/{pi05_data.py,train_milk_pi05.py,environment.txt,torch28-praxis.patch} outputs/P5-03/20261215/{verified_C.json,verified_C.npz} outputs/P5-01/20261215/freeze28.txt -C "$S/openpi-cache/big_vision" paligemma_tokenizer.model -C "$P" checkpoints/C_20261215/step_006000/expert.safetensors' | tar -xmf - -C "$out"
+mkdir "$out/base"
+ssh GPU 'cat "$P/checkpoints/pi05_base-22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0/model.safetensors"' > "$out/base/model.safetensors.partial"
+(cd "$out/base" && echo '0eb11ca9587678c1d2ef8cf32807c29f8ce53a2bfdfc1aa4a4c96f16fca59b0f  model.safetensors.partial' | sha256sum -c - && mv model.safetensors.partial model.safetensors)
+PYTHONPATH="" ../.venv-piperx/bin/python -B -m unittest discover -s tests
+git diff --check
+```
+
+本地执行 `python3 -B scripts/field_c.py check`，基座、专家权重、分词器、统计、训练脚本、适配器共 6 项 SHA-256 均与原运行记录一致，检查点与离线报告相符。48 项本地测试、文档相对路径检查及 `git diff --check` 通过。记录在 `outputs/P7-01/field_20261217/`。本轮未运行实时推理或实机验证。

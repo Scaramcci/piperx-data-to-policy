@@ -12,9 +12,14 @@
 | `quality.yaml` | P3/P4-01：规则ID、字段、阈值/依据、等级、人工参考集、校准/独立审核集、分层抽检seed和比例、批次回查规则 |
 | `dataset.yaml` | P4-03：schema、features、release/split/group、source manifest、LeRobot版本、统计来源/hash |
 | `train_pi05.yaml` | P5：代码/依赖/基座/tokenizerrevision、device、train_expert_only、dtype、有效batch/更新步数/seed、optimizer/schedule、save/eval节点、push=false |
-| `deploy.yaml` | P6：模型/processor/schema/stats绑定、图像键、物理动作约定、H/K/频率、max_obs_age/timeout、单回合generation、RPC范围、stop配置引用 |
-| `experiments.yaml` | P7-01：A/B/C 各组清单、固定项/变化项、分层覆盖、训练预算、初始化/seed、模型选择、资源上限 |
-| `eval.yaml` | P7-01/02：开发/最终布局block、顺序、回合数、成功定义版本、重试/追加评测上限、日志/视频输出 |
+| `train_act.yaml` | P5-04 的 ACT 版本、目标颜色编码、双图与状态映射、预算、选型与重载记录 |
+| `deploy.yaml` | P6 同步、异步、RTC 分模式记录队列和过期处理、兼容性、模型/processor/schema/stats绑定、图像键、物理动作约定、H/K/频率、max_obs_age/timeout、单回合generation、RPC范围、stop配置引用 |
+| `experiments.yaml` | P7-01：A/B/C/D 各组清单、固定项/变化项、分层覆盖、训练预算、初始化/seed、模型选择、资源上限 |
+| `eval.yaml` | P7-01/02：开发与最终布局、泛化措辞、执行方式、配对 ID、顺序、回合数、成功定义版本、重试/追加评测上限、日志/视频输出 |
+
+## 12 月 17 日现场范围
+
+[现场卡](../docs/FIELD_20261217.md)只使用 C 组第 6000 步和 v1 英文指令。下次部署不得直接沿用 task.yaml 中的中文草案或实验快照内的旧选型方案。四组配置保留作训练追溯。
 
 ## 解析流程（待开发）
 
@@ -30,4 +35,4 @@ dry_run默认true、enable_motion默认false、push_to_hub默认false；缺限�
 
 服务器记录GPU型号/UUID、可用显存而非假定卡数；训练记录batch、梯度累积、峰值allocated/reserved、稳态steps/s及编译耗时。采集记录任务/复位秒数与有效率；审核记录逐条分钟；存储记录raw/派生/导出/视频与checkpoint各层字节。按候选规模×实测分位数估算范围和重试成本，再由用户确认上限。8张48GB不能视为单卡384GB。
 
-每次训练冻结 dataset revision、父轨迹清单和本组 train-only 统计。experiments 记录 A/B/C 共用预算、覆盖匹配及包含关系；eval 固定布局实例 × 三色指令、平衡顺序、计划分母、重试上限和 checkpoint 哈希。具体预算与降级条件见[主计划](../docs/PROJECT_PLAN.md)。
+每次训练冻结 dataset revision、父轨迹清单和本组 train-only 统计。experiments 记录 π0.5 的 90/90/180 预算、覆盖匹配及包含关系，单列 ACT 全量基线与运行成本；eval 固定布局实例 × 三色指令、平衡顺序、计划分母、重试上限和 checkpoint 哈希。具体预算与降级条件见[主计划](../docs/PROJECT_PLAN.md)。

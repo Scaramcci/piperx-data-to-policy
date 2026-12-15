@@ -1,0 +1,40 @@
+{
+  "revision": "milk_pi05_v1_20261215",
+  "dataset": "data/collection/milk_pi05_v1",
+  "release_manifest_sha256": "2c2c82a38fbe56c4932aae5663166847cf57a7589721c80703beb894d6f8eb20",
+  "lerobot_commit": "9fda2ddb130ac4a9b5187da776013bdef5c2e609",
+  "base": "lerobot/pi05_base",
+  "base_revision": "22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0",
+  "base_sha256": "0eb11ca9587678c1d2ef8cf32807c29f8ce53a2bfdfc1aa4a4c96f16fca59b0f",
+  "tokenizer": "OpenPI PaliGemma SentencePiece",
+  "tokenizer_sha256": "8986bb4f423f07f8c7f70d0dbe3526fb2316056c17bae71b1ea975e77a168fc6",
+  "seed": 20261215,
+  "groups": {
+    "A": {"policy": "pi05", "episodes": 90, "per_cell": 5, "selection": "stratified_random"},
+    "B": {"policy": "pi05", "episodes": 90, "per_cell": 5, "selection": "pending_quality_calibration"},
+    "C": {"policy": "pi05", "episodes": 180, "per_cell": 10, "selection": "all"},
+    "D": {"policy": "ACT", "episodes": 180, "per_cell": 10, "selection": "same_parents_as_C"}
+  },
+  "pi05": {
+    "train_expert_only": true,
+    "steps": 6000,
+    "effective_batch": 16,
+    "optimizer": "AdamW",
+    "learning_rate": 0.000025,
+    "warmup_steps": 200,
+    "schedule": "cosine_to_10_percent",
+    "amp": "bf16",
+    "sampling": "uniform_episode_then_uniform_frame",
+    "quantiles": [0.01, 0.99],
+    "prediction_horizon": 50,
+    "action_dim": 7,
+    "relative_actions": false,
+    "cameras": ["observation.images.fixed", "observation.images.wrist"],
+    "candidates": [2000, 4000, 6000],
+    "selection": "highest_success_on_fixed_dev_rollouts_tie_earliest",
+    "first_development_checkpoint": 6000,
+    "evaluation_split": "no_independent_offline_val",
+    "allow_motion": false,
+    "push_to_hub": false
+  }
+}
