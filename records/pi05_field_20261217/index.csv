@@ -1,0 +1,12 @@
+run,target,group,action_steps,chunks,commands,elapsed_s,video_frame_pairs
+debug_01_red,red,debug,10,36,351,30.393205,0
+debug_02_red,red,debug,15,58,860,60.014418,0
+debug_03_blue,blue,debug,15,1,15,0.543153,0
+debug_04_blue,blue,debug,15,59,871,60.006859,0
+debug_05_blue,blue,debug,25,44,1095,60.004175,0
+red_01,red,scheduled,25,44,1088,60.016887,1800
+red_02,red,supplementary,30,36,1053,60.019121,1799
+yellow_01,yellow,scheduled,25,15,372,20.074826,602
+blue_01,blue,scheduled,25,44,1099,60.026166,1800
+red_03,red,rerun,25,41,1003,60.01249,1800
+red_04,red,rerun,25,42,1031,60.004591,1799

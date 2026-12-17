@@ -1,0 +1,101 @@
+diff --git a/example/deploy/piper_dp_real.py b/example/deploy/piper_dp_real.py
+index f65db41..71ac000 100644
+--- a/example/deploy/piper_dp_real.py
++++ b/example/deploy/piper_dp_real.py
+@@ -49,7 +49,7 @@ PIPER_EEF_LOWER = np.array([-0.10, -0.55, 0.03], dtype=np.float64)
+ PIPER_EEF_UPPER = np.array([0.65, 0.55, 0.70], dtype=np.float64)
+
+
+-def parse_args() -> argparse.Namespace:
++def parse_args(argv=None) -> argparse.Namespace:
+     parser = argparse.ArgumentParser(
+         description="Real Piper deployment for the trained two-camera Diffusion Policy"
+     )
+@@ -166,7 +166,7 @@ def parse_args() -> argparse.Namespace:
+     execution.add_argument(
+         "--log-dir", type=Path, default=PROJECT_ROOT / "save" / "dp_deploy_logs"
+     )
+-    args = parser.parse_args()
++    args = parser.parse_args(argv)
+
+     positive = {
+         "rate": args.rate,
+@@ -689,7 +689,8 @@ class JsonlLogger:
+         self.handle.close()
+
+
+-def hardware_run(args: argparse.Namespace, model: RealPiperDP) -> int:
++def hardware_run(args: argparse.Namespace, model: RealPiperDP, *,
++                 robot=None, command_gripper: bool = True, recorder=None) -> int:
+     if args.execute and model.device.type == "cpu" and not args.allow_cpu_execute:
+         raise RuntimeError(
+             "real execution on CPU is refused because DP inference can stall the control loop. "
+@@ -739,13 +740,17 @@ def hardware_run(args: argparse.Namespace, model: RealPiperDP) -> int:
+             save_depth=False,
+         )
+         print(f"Connecting follower on {args.can} (execute={args.execute})")
+-        arm = connect_arm(args.can, firmware)
++        arm = (connect_arm(args.can, firmware) if robot is None
++               else connect_arm(args.can, firmware, robot=robot))
+         gripper = arm.init_effector(arm.OPTIONS.EFFECTOR.AGX_GRIPPER)
+         if args.execute:
+             enable_follower(arm)
+
+         def capture() -> dict[str, np.ndarray]:
+-            frames = {name: camera.get()[0] for name, camera in cameras.items()}
++            if recorder is not None and recorder.started:
++                frames = recorder.read()
++            else:
++                frames = {name: camera.get()[0] for name, camera in cameras.items()}
+             feedback = read_robot_feedback(arm, gripper)
+             agent_pos = (
+                 feedback["eef_state"]
+@@ -834,6 +839,8 @@ def hardware_run(args: argparse.Namespace, model: RealPiperDP) -> int:
+         )
+         print(f"EXECUTING for at most {args.max_seconds:.1f}s; Ctrl-C stops new commands.")
+         started = time.monotonic()
++        if recorder is not None:
++            recorder.start(cameras, args.camera_fps)
+         previous_command = current.copy()
+         chunk_index = 0
+         while time.monotonic() - started < args.max_seconds:
+@@ -920,9 +927,10 @@ def hardware_run(args: argparse.Namespace, model: RealPiperDP) -> int:
+                     details["chunk_blend_alpha"] = blend_alpha
+                     details["tracking_error"] = tracking_error
+                     arm.move_js(command[:6].tolist())
+-                gripper.move_gripper_m(
+-                    value=float(command[6]), force=float(args.gripper_force)
+-                )
++                if command_gripper:
++                    gripper.move_gripper_m(
++                        value=float(command[6]), force=float(args.gripper_force)
++                    )
+                 previous_command = command
+                 history.append(capture())
+                 logger.write(
+@@ -950,6 +958,8 @@ def hardware_run(args: argparse.Namespace, model: RealPiperDP) -> int:
+             logger.write({"event": "stop"})
+             print(f"deployment log: {logger.path}")
+             logger.close()
++        if recorder is not None:
++            recorder.stop_capture()
+         for camera in cameras.values():
+             try:
+                 camera.stop()
+diff --git a/example/teleop/piper_master_slave_collect.py b/example/teleop/piper_master_slave_collect.py
+index 9854f14..1bab684 100644
+--- a/example/teleop/piper_master_slave_collect.py
++++ b/example/teleop/piper_master_slave_collect.py
+@@ -50,10 +50,10 @@ DEFAULT_URDF = (
+ )
+
+
+-def connect_arm(channel: str, firmware: str):
++def connect_arm(channel: str, firmware: str, *, robot=ArmModel.PIPER):
+     """Connect using the same AGX/Piper API used by deployment scripts."""
+     config = create_agx_arm_config(
+-        robot=ArmModel.PIPER,
++        robot=robot,
+         firmeware_version=firmware,
+         interface="socketcan",
+         channel=channel,

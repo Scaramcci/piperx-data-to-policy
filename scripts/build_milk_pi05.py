@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import struct
 
 import av
@@ -18,7 +19,6 @@ QC = ROOT / 'outputs/P3-02'
 RET = 'milk_retake_20261214-21-24-23-690159'
 PLAN = QC / 'blue_20261214_60/provisional_180.csv'
 VIEWS = {'third':'fixed', 'wrist':'wrist'}
-CAMERAS = {'third':'254922306285', 'wrist':'260722303168'}
 IDS = (341,342,343,345)
 SCALE = np.array([np.pi/180000]*6 + [1e-6])
 FPS = 30
@@ -155,6 +155,9 @@ def remux(src,dst,spans):
         assert hh.digest()==h.digest() and f.streams.video[0].frames==count
 
 def build(out):
+    config = (ROOT/'configs/.env.boxes').read_text()
+    settings = dict(s.split('=',1) for s in shlex.split(config,comments=True) if '=' in s)
+    cameras = {'third':settings['THIRD_SERIAL'], 'wrist':settings['WRIST_SERIAL']}
     reviews,selected=plan()
     out.mkdir(parents=True,exist_ok=False)
     audit=out/'audit'
@@ -167,7 +170,7 @@ def build(out):
     for shard,session in enumerate(sorted({s for s,i in selected})):
         d,=RAW.glob('*/'+session)
         m=load(d/'meta/piper_capture.json')
-        assert not m['synthetic'] and m['finished_at'] and not m.get('finalize_error') and m['camera_serials']==CAMERAS
+        assert not m['synthetic'] and m['finished_at'] and not m.get('finalize_error') and m['camera_serials']==cameras
         assert m['fps']==FPS
         raw=pq.read_table(d/'data')
         task_table={e['task_index']:e['task'] for e in pq.read_table(d/'meta/tasks.parquet').to_pylist()}

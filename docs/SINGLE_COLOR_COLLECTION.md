@@ -3,7 +3,7 @@
 在实验室电脑打开终端。以下命令只预览黄色进度，启动器会自动调用项目的 Python 环境。
 
 ```bash
-cd /home/scarramcci/Project/实习项目/piperx-data-to-policy
+cd /path/to/piperx-data-to-policy
 python3 scripts/record_boxes.py y
 ```
 
@@ -62,7 +62,7 @@ python3 scripts/sample_boxes.py data/collection/milk_v1/reviewed.jsonl outputs/t
 先按固定相机画面从左到右摆蓝、红、黄，清空托盘。确认接线、姿态和现场停止条件，结束单独运行的跟随程序。以下命令自动调用项目环境并启动跟随。去掉 `--live` 可只看剩余计划。
 
 ```bash
-python3 "/home/scarramcci/Project/实习项目/piperx-data-to-policy/scripts/record_boxes.py" retake --live
+python3 "scripts/record_boxes.py" retake --live
 ```
 
 | 补录号 | 固定画面从左到右 | 目标 | 条数 |

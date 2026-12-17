@@ -322,7 +322,7 @@ bash scripts/record_boxes.sh red --start-at 20
 
 本机 `bash scripts/record_boxes.sh ports` 核对 gs_usb 适配器序列号。相对 12 月 13 日，今天主臂适配器为 can1，从臂适配器为 can0，均 DOWN。未确认适配器至臂端线缆是否仍对应，不凭接口序号启动。已将本项目脚本的跟随、录制和检查入口改为按登记序列号匹配。外部仓库未改动。执行 `bash -n scripts/record_boxes.sh` 通过。用临时目录模拟两种枚举顺序，跟随、三色、单色、断点参数路由正确，未识别适配器被拒。模拟数据核对 J3 +0.784° 能提示超出上次查询上限。
 
-本机 `bash scripts/record_boxes.sh check` 在接口 DOWN 时退出。实际单独执行 `PYTHONPATH="" ../.venv-piperx/bin/python -B -c "from scripts.check_boxes import check_cameras; check_cameras('260722303168', '254922306285')"`，两台 D455 各取得 30 帧 640×480 RGB，未存图像。需现场确认固定和腕部视角。未启用 CAN，未连接或操作机械臂。本次没有运行跟随、录制或实机姿态对齐。
+本机 `bash scripts/record_boxes.sh check` 在接口 DOWN 时退出。实际单独执行 `PYTHONPATH="" ../.venv-piperx/bin/python -B -c "from scripts.check_boxes import check_cameras; check_cameras('$WRIST_SERIAL', '$THIRD_SERIAL')"`，两台 D455 各取得 30 帧 640×480 RGB，未存图像。需现场确认固定和腕部视角。未启用 CAN，未连接或操作机械臂。本次没有运行跟随、录制或实机姿态对齐。
 
 补查 `data/trials/milk_all_20261213-21-05-54-245274/meta/piper_capture.json`，上次在 recording 阶段报 `stop() cannot be called before start()`，完成 0 条，无可用视频或动作。缺少当时异常堆栈，原因待核。今日短时相机测试未复现，不代表实机录制已通过。下一步先核验从臂实时反馈、两臂参考姿态和停止条件，再单条试录，封存后先检查。
 
@@ -342,7 +342,7 @@ done
 python -B ../Teleop_Data_Collection/scripts/visual_lerobot_v3_rerun.py "$D" --episode 0 --save "$O/episode_000.rrd"
 rerun rrd verify "$O/episode_000.rrd"
 python -B "$O/check_saved.py"
-PYTHONPATH="" ../.venv-piperx/bin/python -B -c "from scripts.check_boxes import check_cameras; check_cameras('260722303168','254922306285')"
+PYTHONPATH="" ../.venv-piperx/bin/python -B -c "from scripts.check_boxes import check_cameras; check_cameras('$WRIST_SERIAL','$THIRD_SERIAL')"
 ```
 
 - LeRobot v3 本地读回 1 条，Parquet 474 行，双路各完整解码 474 帧，640×480，30 fps，播放时长 15.8 秒。首个相邻接收间隔固定约 349 ms、腕部约 357 ms。Rerun 文件校验通过。抽查 0、280、300、473 帧的两路图像、红盒英文指令、动作和反馈。结果与哈希见 `$O/review.json`，对照图见 `$O/paired.jpg`。
