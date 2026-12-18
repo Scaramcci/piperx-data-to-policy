@@ -28,6 +28,7 @@ __pycache__/
 *.avi
 *.mov
 *.mkv
+*.zip
 *.h5
 *.hdf5
 *.parquet

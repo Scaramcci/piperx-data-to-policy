@@ -3,8 +3,8 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 unset PYTHONPATH
 export HF_HUB_OFFLINE=1
-if [[ $# -lt 2 || ! $1 =~ ^(test|r|b|y)$ || $2 != --execute ]]; then
-    echo '用法  bash scripts/pi05_run.sh test|r|b|y --execute [--max-seconds 秒] [--action-steps 步数] [--max-inference-seconds 秒]' >&2
+if [[ $# -lt 2 || ! $1 =~ ^(test|r|b|y|custom)$ || $2 != --execute ]]; then
+    echo '用法  bash scripts/pi05_run.sh test|r|b|y|custom --execute [--task "英文指令"] [--out-dir 目录] [--trial-id 编号] [--max-seconds 秒] [--action-steps 步数] [--max-inference-seconds 秒]' >&2
     exit 2
 fi
 source configs/.env.boxes

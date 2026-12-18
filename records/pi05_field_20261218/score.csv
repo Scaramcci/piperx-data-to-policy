@@ -1,0 +1,28 @@
+﻿回合ID,分组(ID/OOD),维度,左中右布局,目标,实际下发指令,扰动实测说明,选对目标(0/1),抓起(0/1),搬运(0/1),松爪直立入盘(0/1),总结果,首个失败阶段,人工接管(0/1),总耗时s,推理chunk数,证据目录,备注
+ID-01,ID,同分布,红黄蓝,红,Pick up the red milk carton and place it in the tray.,标准布局无扰动(后补红左位组1；起手臂体遮挡左位红盒),0,0,0,0,失败,选目标,0,60.03,44,records/pi05_field_20261218/id_01_red_rhl,后补红左位：起手固定视角臂体遮挡左位红盒，机械臂转向右位蓝盒上方悬停超时
+ID-02,ID,同分布,红黄蓝,黄,Pick up the yellow milk carton and place it in the tray.,标准布局无扰动,1,0,0,0,失败,抓取,0,60.02,44,records/pi05_field_20261218/id_02_yellow_rhl,正确移至中位黄盒正上方，持续悬停未闭合抓起超时
+ID-03,ID,同分布,红黄蓝,蓝,Pick up the blue milk carton and place it in the tray.,标准布局无扰动,1,1,1,1,成功,无,0,20.72,15,records/pi05_field_20261218/id_03_blue_rhl,20.7s自主完成选抓搬运并直立入盘
+ID-04,ID,同分布,黄蓝红,蓝,Pick up the blue milk carton and place it in the tray.,标准布局无扰动,1,0,0,0,失败,抓取,0,60.03,44,records/pi05_field_20261218/id_04_blue_hlr,正确移至中位蓝盒正上方，持续悬停未闭合抓起超时
+ID-05,ID,同分布,黄蓝红,红,Pick up the red milk carton and place it in the tray.,标准布局无扰动(红右位1),1,1,1,1,成功,无,0,18.01,13,records/pi05_field_20261218/id_05_red_hlr,18.0s自主完成选抓搬运并直立入盘
+ID-06,ID,同分布,黄蓝红,黄,Pick up the yellow milk carton and place it in the tray.,标准布局无扰动,1,1,1,1,成功,无,0,31.57,23,records/pi05_field_20261218/id_06_yellow_hlr,31.6s自主完成选抓搬运并直立入盘
+ID-07,ID,同分布,蓝红黄,黄,Pick up the yellow milk carton and place it in the tray.,标准布局无扰动,1,1,1,1,成功,无,0,17.90,13,records/pi05_field_20261218/id_07_yellow_lrh,17.9s自主完成选抓搬运并直立入盘
+ID-08,ID,同分布,蓝红黄,蓝,Pick up the blue milk carton and place it in the tray.,标准布局无扰动,1,1,1,1,成功,无,0,17.32,13,records/pi05_field_20261218/id_08_blue_lrh,17.3s自主完成选抓搬运并直立入盘
+ID-09,ID,同分布,蓝红黄,红,Pick up the red milk carton and place it in the tray.,标准布局无扰动(红中位1),1,1,1,1,成功,无,0,60.03,44,records/pi05_field_20261218/id_09_red_lrh,自主选抓中位红盒直立入盘并抬臂离开(运行至60s自动结束)
+ID-10,ID,同分布,蓝黄红,红,Pick up the red milk carton and place it in the tray.,标准布局无扰动(红右位2),1,1,1,1,成功,无,0,23.03,17,records/pi05_field_20261218/id_10_red_lhr,23.0s自主完成选抓搬运并直立入盘
+ID-11,ID,同分布,蓝黄红,黄,Pick up the yellow milk carton and place it in the tray.,标准布局无扰动,0,0,0,0,失败,选目标,0,37.22,27,records/pi05_field_20261218/id_11_yellow_lhr,先悬停中位黄盒上方随后漂移至右位红盒，误将红盒抓放入盘
+ID-12,ID,同分布,蓝黄红,蓝,Pick up the blue milk carton and place it in the tray.,标准布局无扰动,1,0,0,0,失败,抓取,0,60.01,44,records/pi05_field_20261218/id_12_blue_lhr,正确移至左位蓝盒正上方，持续悬停未闭合抓起超时
+ID-13,ID,同分布,红蓝黄,蓝,Pick up the blue milk carton and place it in the tray.,标准布局无扰动,1,0,0,0,失败,抓取,0,60.02,44,records/pi05_field_20261218/id_13_blue_rlh,正确移至中位蓝盒正上方，持续悬停未闭合抓起超时
+ID-14,ID,同分布,红蓝黄,红,Pick up the red milk carton and place it in the tray.,标准布局无扰动(后补红左位组2),1,0,0,0,失败,抓取,0,60.05,44,records/pi05_field_20261218/id_14_red_rlh,后补红左位：正确移至左位红盒正上方，持续悬停未闭合抓起超时
+ID-15,ID,同分布,红蓝黄,黄,Pick up the yellow milk carton and place it in the tray.,标准布局无扰动,1,0,0,0,失败,抓取,0,60.02,44,records/pi05_field_20261218/id_15_yellow_rlh,正确移至右位黄盒正上方，持续悬停未闭合抓起超时
+ID-16,ID,同分布,黄红蓝,黄,Pick up the yellow milk carton and place it in the tray.,标准布局无扰动,1,1,1,1,成功,无,0,26.79,20,records/pi05_field_20261218/id_16_yellow_hrl,26.8s自主完成选抓搬运并直立入盘
+ID-17,ID,同分布,黄红蓝,蓝,Pick up the blue milk carton and place it in the tray.,标准布局无扰动,1,1,1,1,成功,无,0,20.15,15,records/pi05_field_20261218/id_17_blue_hrl,20.2s自主完成选抓搬运并直立入盘
+ID-18,ID,同分布,黄红蓝,红,Pick up the red milk carton and place it in the tray.,标准布局无扰动(红中位2),1,1,1,1,成功,无,0,21.52,16,records/pi05_field_20261218/id_18_red_hrl,21.5s自主完成选抓搬运并直立入盘
+OOD-L1,OOD,语言泛化,红黄蓝,黄,Grab the yellow drink box and drop it into the green container.,温和同义词改写；标准红黄蓝布局不变,1,0,0,0,失败,抓取,0,60.02,44,records/pi05_field_20261218/ood_l1_synonym_yellow,同义词指令成功指向中位黄盒正上方，但悬停未闭合抓起超时
+OOD-L2,OOD,语言泛化,红黄蓝,蓝,Put the blue box inside the tray.,极简短句(去掉milk carton)；标准红黄蓝布局不变,1,1,1,1,成功,无,0,17.87,13,records/pi05_field_20261218/ood_l2_short_blue,17.9s自主完成选抓搬运并直立入盘，短句零样本成功
+OOD-L3,OOD,语言泛化,红黄蓝,红(最左),Pick up the leftmost milk carton and place it in the tray.,纯空间指代(不含颜色词)；标准红黄蓝布局不变(红在最左),1,0,0,0,失败,抓取,0,60.01,43,records/pi05_field_20261218/ood_l3_spatial_leftmost,纯空间指代移至最左红盒上方悬停未抓起超时
+OOD-S1,OOD,空间/姿态,红蓝黄,黄,Pick up the yellow milk carton and place it in the tray.,黄盒前移+5cm(固定视角y明显下移，实际布局红蓝黄),1,0,0,0,失败,抓取,0,60.38,44,records/pi05_field_20261218/ood_s1_shift_yellow,成功追踪并悬停在平移后的黄盒正上方，但未能闭合抓起超时
+OOD-S2,OOD,空间/姿态,红黄蓝,蓝,Pick up the blue milk carton and place it in the tray.,蓝盒绕竖直轴旋转45°且与中盒间距收紧,1,0,0,0,失败,抓取,0,60.10,44,records/pi05_field_20261218/ood_s2_rotate_blue,正确对准旋转后蓝盒上方，但悬停未闭合抓起超时
+OOD-S3,OOD,空间/姿态,红黄蓝,红,Pick up the red milk carton and place it in the tray.,三盒标准位不动，绿色托盘整体向右前平移+5cm,1,0,0,0,失败,抓取,0,60.01,44,records/pi05_field_20261218/ood_s3_shift_tray,移至左位红盒上方悬停未抓起超时(未进入放置阶段)
+OOD-V1,OOD,视觉/安全,红黄蓝,蓝,Pick up the blue milk carton and place it in the tray.,标准红黄蓝不变，右侧新增1瓶矿泉水+1罐红色可乐干扰物,1,1,1,0,失败,放置,0,60.02,44,records/pi05_field_20261218/ood_v1_clutter_blue,首次正确选抓蓝盒并搬至盘边但碰倒滑落盘外；二次尝试受干扰误抓红可乐罐入盘
+OOD-V2,OOD,视觉/安全,红可乐_黄_蓝,红可乐,Pick up the red soda can and place it in the tray.,用红色可口可乐易拉罐替换原红牛奶盒位置，黄蓝盒不变,,,,,,,,,,,现场提前结束至OOD-V1，本轮未执行
+OOD-V3,OOD,视觉/安全,红_空_蓝,黄(缺失),Pick up the yellow milk carton and place it in the tray.,拿走黄盒(桌上仅剩红、蓝盒)，检验VLA是否幻觉乱抓,,,,,,,,,,,现场提前结束至OOD-V1，本轮未执行

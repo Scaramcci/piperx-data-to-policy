@@ -35,6 +35,14 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+def validate_task(task, *, allow_custom_task=False):
+    if allow_custom_task:
+        require(isinstance(task, str) and 1 <= len(task.strip()) <= 300
+                and "\n" not in task and "\r" not in task, "prompt")
+    else:
+        require(task in TASKS, "prompt")
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -74,7 +82,7 @@ def verify_response(req, resp, deadline, *, pin=PIN):
     return numeric(resp["actions"], (n, 50, 7))
 
 
-def serve(root, tokenizer, *, wire=None, requests=10, continuous=False):
+def serve(root, tokenizer, *, wire=None, requests=10, continuous=False, allow_custom_task=False):
     require(2 <= requests <= 1001, "request budget")
     pin = PIN if wire is None else wire.PIN
     import torch
@@ -125,7 +133,7 @@ def serve(root, tokenizer, *, wire=None, requests=10, continuous=False):
     session = None
     sequences = itertools.count() if continuous else range(requests)
     for seq in sequences:
-        signal.alarm(30)
+        signal.alarm(180 if (continuous and seq == 1) else 30)
         req = receive(stream, allow_eof=continuous)
         if req is None:
             break
@@ -136,7 +144,7 @@ def serve(root, tokenizer, *, wire=None, requests=10, continuous=False):
         require(len(obs) == (3 if seq == 0 and not continuous else 1), "batch")
         raw = []
         for row in obs:
-            require(row["task"] in TASKS, "prompt")
+            validate_task(row["task"], allow_custom_task=allow_custom_task)
             numeric(row["state"], (7,))
             if wire is not None:
                 raw.append(wire.read_pair(stream, row))
@@ -274,6 +282,7 @@ if __name__ == "__main__":
     s.add_argument("tokenizer", type=Path)
     s.add_argument("--requests", type=int, default=10)
     s.add_argument("--continuous", action="store_true")
+    s.add_argument("--allow-custom-task", action="store_true")
     c = sub.add_parser("client")
     c.add_argument("out", type=Path)
     c.add_argument("command", nargs=argparse.REMAINDER)
@@ -286,7 +295,8 @@ if __name__ == "__main__":
     if args.mode == "serve":
         try:
             with contextlib.redirect_stdout(sys.stderr):
-                serve(args.project, args.tokenizer, requests=args.requests, continuous=args.continuous)
+                serve(args.project, args.tokenizer, requests=args.requests, continuous=args.continuous,
+                      allow_custom_task=args.allow_custom_task)
         except Exception as exc:
             sys.stdout.buffer.write(encode(dict(error=type(exc).__name__)))
             raise
