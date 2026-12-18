@@ -1,6 +1,6 @@
 # 模块 2 · 设备接入、单回合采集与试采
 
-[项目计划](PROJECT_PLAN.md) · [数据规范](DATA_SPEC.md) · [执行记录](EXECUTION_RECORD.md)
+> 历史方法参考，原任务已停止排期。见[阶段总结](PROGRESS.md) · [数据规范](DATA_SPEC.md) · [执行记录](EXECUTION_RECORD.md)
 
 早期原型的 `record_piper.py --follow` 可实际发送命令，只读盘点时应保持关闭。现场停止验收需要机械臂状态反馈及物理停止证据。
 
@@ -124,7 +124,3 @@ python3 scripts/record_episode.py --output outputs/local-fake-stop --exercise-st
 2. 对布局/指令/相机角色及录制READY。
 3. 示教→判结果→封存检查→另记复位。
 4. 断连或异常执行已验证停止，不靠远程模型恢复控制。
-
-## 执行交接
-
-> 新会话请先读 [PROJECT_PLAN](PROJECT_PLAN.md) 与最新[执行记录](EXECUTION_RECORD.md)，保留已有证据。现场负责 P2-01～04。复用已通过的假设备证据，绑定当前硬件后验证物理停止、七维映射和时间关系；采集已结束，复用已有回放和导出，只补核部署所需的现场证据。将实际输入、产物、验收和阻塞写回原任务编号。

@@ -1,6 +1,6 @@
 # 模块 4 · 质检、格式转换与数据版本
 
-[项目计划](PROJECT_PLAN.md) · [数据规范](DATA_SPEC.md) · [执行记录](EXECUTION_RECORD.md)
+> 历史方法参考，原任务已停止排期。见[阶段总结](PROGRESS.md) · [数据规范](DATA_SPEC.md) · [执行记录](EXECUTION_RECORD.md)
 
 [DATA_SPEC](DATA_SPEC.md)定义数据层和字段；quality.yaml是阈值的唯一来源。basic_valid只表示结构与控制语义有效，不保证任务成功或高质量。
 
@@ -106,7 +106,3 @@
 ## 现场人员清单
 
 审核告警与关键接触段；决定可追溯修复或 analysis_only；不为达到数量配额接受不明样本。
-
-## 执行交接
-
-> 新会话请先读 [PROJECT_PLAN](PROJECT_PLAN.md) 与最新[执行记录](EXECUTION_RECORD.md)，保留已有证据。服务器并行执行 P4-01～03。先验试采导出与源日志，再按批冻结。训练启动时只读该 release；异常批次隔离，核查现有原始资料并记录对覆盖的影响。将实际输入、产物、验收和阻塞写回原任务编号。
